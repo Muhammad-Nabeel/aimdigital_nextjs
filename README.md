@@ -63,6 +63,12 @@ Blog routes: `/blog`, `/blog/[slug]`, `/blog/category/[category]` and `/blog/tag
 
 Category/tag indexes render on demand because they read pagination query parameters. Articles and service pages prerender at build time. Redeploy after changing local content. Blog bodies support Markdown, GFM tables and automatically linked H2/H3 contents; executable MDX and inline images are rejected. Use validated cover assets through next/image.
 
+## Case studies
+
+Case studies are written in the admin studio at `/admin/case-studies`, stored in the `case_studies` table and validated by `lib/case-studies.ts`. Public routes: `/case-studies` and `/case-studies/[slug]`; the latest three also appear on `/work`, and published studies are listed in the sitemap. Drafts and future-dated studies stay private. Bodies use the same restricted Markdown as the blog. Choosing a client from the list in `content/testimonials.ts` shows their logo when permission is confirmed; any other client shows as a name.
+
+The table comes from the `20261211181250_case_studies` migration. Run `npm run db:deploy` against each database **before** deploying this code, otherwise `/work`, `/case-studies` and the sitemap return errors.
+
 ## Next checkpoint
 
 Wait for the owner's “continue” before Phase 3: real projects, testimonials, trust pages, About, Contact and Quote forms with email sending.

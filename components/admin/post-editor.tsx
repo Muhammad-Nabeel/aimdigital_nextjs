@@ -16,10 +16,10 @@ const control = "mt-2 w-full rounded-xl border border-border bg-background px-4 
 const label = "block text-sm font-medium";
 const hint = "mt-1 text-xs font-normal text-muted-foreground";
 
-function slugify(value: string) {
+export function slugify(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 }
-const lines = (value: string) => value.split("\n").map((line) => line.trim()).filter(Boolean);
+export const lines = (value: string) => value.split("\n").map((line) => line.trim()).filter(Boolean);
 
 export function PostEditor({ post, services, authors }: { post?: StoredPost; services: Option[]; authors: Option[] }) {
   const router = useRouter();

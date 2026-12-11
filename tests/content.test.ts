@@ -11,6 +11,7 @@ import { migrateWordPress } from "../scripts/migrate-blog";
 import { pageNumber } from "../lib/blog";
 import { readBlogFiles } from "../lib/blog-files";
 import { renderMarkdown } from "../lib/mdx";
+import { caseStudySchema } from "../lib/case-studies";
 
 const post = (
   slug = "existing-post",
@@ -186,4 +187,39 @@ test("query permalinks are reported separately and reports are never overwritten
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+test("case study validation rejects unsafe links and unknown references", () => {
+  const study = {
+    title: "Travel website for an Umrah agency",
+    slug: "umrah-agency-website",
+    summary: "A booking-ready website and enquiry flow.",
+    client: "EasyTrip",
+    clientWebsite: "https://easytrip.com.pk",
+    industry: "Travel & tourism",
+    date: "2026-12-01",
+    results: ["Launched in six weeks"],
+    testimonial: { quote: "Great work.", author: "Director, EasyTrip" },
+    services: ["ai-website-software-development"],
+    draft: false,
+  };
+  assert.equal(caseStudySchema.safeParse(study).success, true);
+  for (const clientWebsite of [
+    "javascript:alert(1)",
+    "data:text/html,hi",
+    "ftp://example.com",
+  ])
+    assert.equal(
+      caseStudySchema.safeParse({ ...study, clientWebsite }).success,
+      false,
+    );
+  for (const change of [
+    { services: ["unknown-service"] },
+    { slug: "Bad Slug" },
+    { date: "2026-02-30" },
+    { testimonial: { quote: "Great work.", author: "" } },
+  ])
+    assert.equal(
+      caseStudySchema.safeParse({ ...study, ...change }).success,
+      false,
+    );
 });

@@ -23,6 +23,22 @@ model BlogPost {
   @@map("blog_posts")
 }
 
+model CaseStudy {
+  id          String   @id @db.Uuid
+  slug        String   @unique
+  // Validated fields (lib/case-studies.ts); parsed again on every read.
+  metadata    Json
+  content     String
+  draft       Boolean
+  publishedAt DateTime @map("published_at")
+  createdAt   DateTime @map("created_at")
+  modifiedAt  DateTime @map("modified_at")
+  version     Int      @default(1)
+
+  @@index([draft, publishedAt(sort: Desc)], map: "case_study_published")
+  @@map("case_studies")
+}
+
 // Single-admin tables: the id = 1 rows enforce one account and one setup key.
 model AdminUser {
   id           Int      @id

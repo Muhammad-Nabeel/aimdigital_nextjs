@@ -3,11 +3,15 @@ import { site } from "@/config/site";
 import { services } from "@/content/services";
 import { taxonomySlug } from "@/content/blog/schema";
 import { getPosts } from "@/lib/blog";
+import { getCaseStudies } from "@/lib/case-studies";
 
-// Reads published posts per request, so new articles appear without a rebuild.
+// Reads published posts and case studies per request, so new ones appear without a rebuild.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = (path: string) => new URL(path, site.url).toString();
-  const posts = await getPosts();
+  const [posts, caseStudies] = await Promise.all([
+    getPosts(),
+    getCaseStudies(),
+  ]);
   const pages = [
     "/",
     "/services",
@@ -31,5 +35,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: post.updated ?? post.date,
     })),
     ...categories.map((slug) => ({ url: url(`/blog/category/${slug}`) })),
+    ...(caseStudies.length > 0 ? [{ url: url("/case-studies") }] : []),
+    ...caseStudies.map((study) => ({
+      url: url(`/case-studies/${study.slug}`),
+      lastModified: study.modifiedAt,
+    })),
   ];
 }

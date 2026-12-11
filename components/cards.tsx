@@ -16,6 +16,7 @@ import type { Service } from "@/content/services";
 
 import type { Project } from "@/content/projects";
 import { clients } from "@/content/testimonials";
+import type { CaseStudy } from "@/lib/case-studies";
 import Link from "next/link";
 const icons = {
   code: Code2,
@@ -80,24 +81,7 @@ export function ProjectCard({ project }: { project: Project }) {
           aria-label={`Visit ${client.name} website (opens in a new tab)`}
           className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-          {client.permissionConfirmed ? (
-            <Image
-              src={client.logo.src}
-              alt={client.logo.alt}
-              width={client.logo.width}
-              height={client.logo.height}
-              sizes="200px"
-              className={
-                client.logo.padded
-                  ? "h-52 w-52 max-w-full shrink-0 object-contain"
-                  : "max-h-20 w-auto max-w-full object-contain"
-              }
-            />
-          ) : (
-            <span className="text-center text-lg font-semibold text-slate-900">
-              {client.name}
-            </span>
-          )}
+          <ClientLogo name={client.name} />
         </a>
       </div>
       <div className="flex flex-1 flex-col p-6">
@@ -136,6 +120,62 @@ export function ProjectCard({ project }: { project: Project }) {
             </a>
           )}
         </div>
+      </div>
+    </article>
+  );
+}
+// Logos appear only with the client's permission; otherwise the name is shown.
+export function ClientLogo({ name }: { name: string }) {
+  const client = clients.find((entry) => entry.name === name);
+  if (!client?.permissionConfirmed)
+    return (
+      <span className="text-center text-lg font-semibold text-slate-900">
+        {name}
+      </span>
+    );
+  return (
+    <Image
+      src={client.logo.src}
+      alt={client.logo.alt}
+      width={client.logo.width}
+      height={client.logo.height}
+      sizes="200px"
+      className={
+        client.logo.padded
+          ? "h-52 w-52 max-w-full shrink-0 object-contain"
+          : "max-h-20 w-auto max-w-full object-contain"
+      }
+    />
+  );
+}
+export function CaseStudyCard({ study }: { study: CaseStudy }) {
+  const href = `/case-studies/${study.slug}`;
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="bg-muted/50 p-6">
+        <div className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5">
+          <ClientLogo name={study.client} />
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+          {study.industry}
+        </p>
+        <h3 className="mt-2 text-xl font-semibold tracking-tight">
+          <Link href={href} className="hover:text-primary">
+            {study.title}
+          </Link>
+        </h3>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {study.summary}
+        </p>
+        <Link
+          href={href}
+          className="mt-auto inline-flex min-h-11 items-center gap-2 pt-6 text-sm font-semibold text-primary"
+        >
+          Read case study<span className="sr-only">: {study.title}</span>
+          <ArrowUpRight className="size-4" />
+        </Link>
       </div>
     </article>
   );
