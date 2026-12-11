@@ -80,18 +80,24 @@ export function ProjectCard({ project }: { project: Project }) {
           aria-label={`Visit ${client.name} website (opens in a new tab)`}
           className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-          <Image
-            src={client.logo.src}
-            alt={client.logo.alt}
-            width={client.logo.width}
-            height={client.logo.height}
-            sizes="200px"
-            className={
-              client.logo.padded
-                ? "h-52 w-52 max-w-full shrink-0 object-contain"
-                : "max-h-20 w-auto max-w-full object-contain"
-            }
-          />
+          {client.permissionConfirmed ? (
+            <Image
+              src={client.logo.src}
+              alt={client.logo.alt}
+              width={client.logo.width}
+              height={client.logo.height}
+              sizes="200px"
+              className={
+                client.logo.padded
+                  ? "h-52 w-52 max-w-full shrink-0 object-contain"
+                  : "max-h-20 w-auto max-w-full object-contain"
+              }
+            />
+          ) : (
+            <span className="text-center text-lg font-semibold text-slate-900">
+              {client.name}
+            </span>
+          )}
         </a>
       </div>
       <div className="flex flex-1 flex-col p-6">

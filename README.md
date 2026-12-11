@@ -31,13 +31,13 @@ npm start
 - `content/services.ts`: all eight services, icons, answer-first copy, scope, deliverables, process, comparisons and configurable quote/from pricing.
 - `config/site.ts` also holds the `aimdigitaluk` profile/feedback links and owner-reported eBay figures. See [the eBay showcase guide](docs/ebay-showcase.md) for dated screenshots and case-study evidence.
 - `content/projects.ts`: five owner-supplied real projects, with in-progress and director-experience attribution. See [the project content record](docs/project-content.md).
-- `content/testimonials.ts`: seven owner-confirmed clients, logo permission flags, empty verified reviews and TODO statistics. See [logo sources and the pricing update](docs/client-logos.md).
+- `content/testimonials.ts`: eight owner-confirmed clients in display order, per-client logo permission flags (logos show only when confirmed), empty verified reviews and TODO statistics. See [logo sources and the pricing update](docs/client-logos.md).
 - `content/faqs.ts`: 31 FAQs across eight categories; `/faq` supports search and filtering.
 - `content/blog/*.mdx`: sample articles; `schema.ts` defines frontmatter and approved authors.
 - `lib/blog.ts`, `lib/frontmatter.ts`, `lib/mdx.tsx`: draft exclusion, schema validation and restricted Markdown rendering.
 - `app/globals.css`: light/dark semantic tokens based on the existing branding.
 
-All quote CTAs lead to `/quote`. The form collects name, email, optional company/phone, service, budget, timing and project requirements. `/api/quote` validates submissions and sends plain-text email through Resend to **support@aimdigitallimited.co.uk**; Reply-To uses the client's email. The destination is fixed in `lib/quote.ts`. Success is shown only after Resend accepts the email; delivery to the recipient's inbox must be verified separately. Failed submissions preserve the form details and offer a direct email link.
+All quote CTAs lead to `/quote`. The form collects name, email, optional company/phone, service, budget, timing and project requirements. `/api/quote` validates submissions and sends plain-text email through Resend to **support@aimdigitallimited.co.uk**; Reply-To uses the client's email. The destination is `site.email` in `config/site.ts` (used site-wide). Success is shown only after Resend accepts the email; delivery to the recipient's inbox must be verified separately. Failed submissions preserve the form details and offer a direct email link.
 
 To enable sending, set `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` in `.env.local` and your deployment environment. Use a sender address on a [domain verified in Resend](https://resend.com/docs/dashboard/domains/introduction). These credentials are not included in the repository; without them, the form reports that sending failed. Never put secrets into `NEXT_PUBLIC_*` variables. Run `npm run test:quote` for validation and mocked email tests; no real email is sent by tests. The endpoint has a honeypot, same-origin checking, field limits and idempotent retries. Configure host-level rate limiting before public deployment to limit automated submissions.
 

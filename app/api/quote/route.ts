@@ -3,8 +3,7 @@ import { quoteEmail, quoteMessage, quoteSchema } from "@/lib/quote";
 const failed = () =>
   Response.json(
     {
-      error:
-        "We couldn’t send your request. Please try again or email support@aimdigitallimited.co.uk directly.",
+      error: `We couldn’t send your request. Please try again or email ${quoteEmail} directly.`,
     },
     { status: 503 },
   );

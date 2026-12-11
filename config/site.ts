@@ -59,7 +59,7 @@ export const site = siteSchema.parse({
   name: "AIM DIGITAL UK LTD",
   shortName: "AIM Digital",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://aimdigitallimited.co.uk",
-  email: "info@aimdigitallimited.co.uk",
+  email: "support@aimdigitallimited.co.uk",
   phone: "+44 7933 837137",
   whatsapp: "https://wa.me/447933837137",
   companyNumber: "15780709",

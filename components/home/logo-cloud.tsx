@@ -2,6 +2,8 @@ import Image from "next/image";
 import { Quote } from "lucide-react";
 import { clients, testimonials } from "@/content/testimonials";
 import { Section } from "@/components/section";
+// Only clients whose logo permission is confirmed appear here.
+const shownClients = clients.filter((client) => client.permissionConfirmed);
 export function LogoCloud() {
   return (
     <Section id="clients" className="py-12 sm:py-14">
@@ -12,7 +14,7 @@ export function LogoCloud() {
         </h2>
       </div>
       <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {clients.map((client) => (
+        {shownClients.map((client) => (
           <li key={client.name}>
             <a
               href={client.website}
@@ -42,11 +44,6 @@ export function LogoCloud() {
           </li>
         ))}
       </ul>
-      {clients.some((client) => !client.permissionConfirmed) && (
-        <p className="mt-5 text-center text-xs text-muted-foreground">
-          Logo display permissions to be confirmed.
-        </p>
-      )}
       {testimonials.map((testimonial) => (
         <figure
           key={`${testimonial.company}-${testimonial.title}`}

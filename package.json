@@ -52,7 +52,7 @@
     "@types/turndown": "5.0.6",
     "eslint": "9.39.5",
     "eslint-config-next": "^16.4.5",
-    "fast-xml-parser": "5.11.2",
+    "fast-xml-parser": "5.12.1",
     "prettier": "3.9.10",
     "prisma": "7.10.1",
     "tailwindcss": "4.3.3",

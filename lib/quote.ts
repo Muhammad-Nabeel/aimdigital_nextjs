@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { site } from "@/config/site";
 import { services } from "@/content/services";
 
-export const quoteEmail = "support@aimdigitallimited.co.uk";
+export const quoteEmail = site.email;
 export const quoteServices = [
   ...services.map((service) => service.shortTitle),
   "Something else / I need advice",
