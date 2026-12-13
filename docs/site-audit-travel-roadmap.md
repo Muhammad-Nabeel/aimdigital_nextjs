@@ -1,7 +1,7 @@
 # Site audit and travel-first development roadmap
 
 - **Date:** 11 December 2026
-- **Updated:** 13 December 2026. Q1 and Q2 are answered (see [§5.2](#52-product-pages-travel-crm-travel-websites-travel-chatbot)), and Q11 is new. Q9 is answered, [§14](#14-digital-products-shop) covers the digital-products shop, and Q12 is new.
+- **Updated:** 13 December 2026. Q1 and Q2 are answered (see [§5.2](#52-product-pages)), and Q11 is new. Q9 is answered, [§14](#14-digital-products-shop) covers the digital-products shop, and Q12 is new. [§15](#15-products-section-problems-first) plans a Products section that leads with travel agencies' problems. The product pages move to `/products/[slug]`, and Q13 and Q14 are new.
 - **Scope:** this repository (the marketing site at aimdigitallimited.co.uk)
 - **Also covered:** the digital-products shop at shop.aimdigitallimited.co.uk. It runs on Payhip, not in this repo (see [§14](#14-digital-products-shop)).
 - **Target market:** UK travel businesses first, global later
@@ -119,9 +119,10 @@ At least one competitor, Travel Connect (travelconnect.pk, Pakistan), says in it
 | Route                                                 | Status      | Purpose                                                           |
 | ----------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
 | `/`                                                   | **Rewrite** | Travel-first homepage (§5.1)                                      |
-| `/travel-crm`                                         | **New**     | CRM product page                                                  |
-| `/travel-websites`                                    | **New**     | Travel website product page                                       |
-| `/travel-chatbot`                                     | **New**     | Chatbot page, **early access**, with signup                       |
+| `/products`                                           | **New**     | Problems we solve, then the three products (§15)                  |
+| `/products/travel-crm`                                | **New**     | CRM product page                                                  |
+| `/products/travel-websites`                           | **New**     | Travel website product page                                       |
+| `/products/travel-chatbot`                            | **New**     | Chatbot page, **early access**, with signup                       |
 | `/pricing`                                            | **New**     | Plans with placeholders (§6)                                      |
 | `/demo`                                               | **New**     | Demo and early-access request form (§7)                           |
 | `/for/uk-travel-agents`                               | **New**     | Segment page: independent agencies and homeworkers                |
@@ -132,27 +133,28 @@ At least one competitor, Travel Connect (travelconnect.pk, Pakistan), says in it
 | `/work`, `/blog`, `/faq`, `/about`, `/contact`, legal | Keep        | Update copy where noted                                           |
 | `/quote`                                              | Keep        | Still used for custom and other-service work                      |
 
-Use **explicit route folders** for the three product pages (for example `app/travel-crm/page.tsx`). Don't use a root catch-all. All three render one shared `ProductPage` component fed from `content/products.ts`, the same way `content/services.ts` feeds the service pages.
+The product pages use one dynamic route, `app/products/[slug]/page.tsx`, with `generateStaticParams` and `dynamicParams = false`. This is the same pattern as `app/services/[slug]/page.tsx`. The route renders one shared `ProductPage` template fed from `content/products.ts`, with the problems from `content/problems.ts` (§15.6).
 
 Add every new route to `app/sitemap.ts`.
 
 ### 4.2 Navigation
 
-Replace `navigation` in `config/site.ts`:
+Replace `navigation` in `config/site.ts` (updated 13 Dec 2026, see §15.5):
 
 ```ts
 export const navigation = [
-  { label: "Travel CRM", href: "/travel-crm" },
-  { label: "Travel websites", href: "/travel-websites" },
-  { label: "Chatbot (early access)", href: "/travel-chatbot" },
+  { label: "Products", href: "/products" },
   { label: "Pricing", href: "/pricing" },
-  { label: "Case study", href: "/case-studies/faremakers" },
+  { label: "Case studies", href: "/case-studies" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 ```
 
+- The header has no dropdowns, so visitors reach the three products from `/products`, the homepage cards and the footer.
+- Show "Case studies" only once at least one case study is published. The sitemap already follows this rule.
 - Change the header's primary CTA from "Request a quote" to **"Book a demo"**, linking to `/demo`.
+- Add a footer column, "Products", that links to the three product pages.
 - Add a footer column, "Other services", that links to `/services`. Keep Insights, FAQ, Our work and the legal links in the footer.
 
 ---
@@ -172,8 +174,8 @@ The copy below gives direction only. The owner must confirm every feature claim 
    - CTAs: **Book a demo** (`/demo`), primary; **See pricing** (`/pricing`), secondary.
    - Trust line: "UK registered (Company no. 15780709) · UK GDPR · Customised to your agency". Remove the hourly rate.
    - Keep the Trustpilot widget.
-2. **Problem.** 3 short pain points: enquiries spread across WhatsApp, email and phone; quotes and bookings tracked in spreadsheets; no follow-up, so leads go cold.
-3. **Products.** 3 cards (CRM, Website, Chatbot). The chatbot card shows an **"Early access"** badge.
+2. **Problems we solve.** 3–4 problem → solution pairs from `content/problems.ts`: the entries with `homepage: true` (§15.2). Each card states the problem in the agency's words, says how we solve it, and links to the product page. Suggested: PB1, PB2, PB4 and PB8. The owner confirms the choice (Q14).
+3. **Products.** 3 cards (CRM, Website, Chatbot), using the shared `ProductCard` (PD2). The chatbot card shows an **"Early access"** badge. Add a "See all products" link to `/products`.
 4. **Built around you.** How customisation works: discovery → configuration → training → support. This is the main differentiator.
 5. **Case study teaser.** Faremakers, with a metric if the owner can supply one. Links to `/case-studies/faremakers`.
 6. **Pricing teaser.** "Plans from £[TBC]/month", or "Simple monthly plans" while prices are `null`. Links to `/pricing`.
@@ -184,13 +186,13 @@ The copy below gives direction only. The owner must confirm every feature claim 
 
 **Remove from the homepage:** the `Pricing` component (hourly rate), the 9-service grid, and the general "Selected client work" grid. Keep `/work` reachable from the footer.
 
-### 5.2 Product pages (`/travel-crm`, `/travel-websites`, `/travel-chatbot`)
+### 5.2 Product pages
 
-All three use the same template:
+The pages are `/products/travel-crm`, `/products/travel-websites` and `/products/travel-chatbot`. All three use the same template:
 
 1. **Hero:** product name, one-line outcome and status badge (`Available` or `Early access`), with the CTAs Book a demo / Join early access.
 2. **Who it's for:** UK independent agencies, homeworkers, Umrah and Hajj operators and small tour operators.
-3. **Features:** a grid built from `features[]`. Every feature has a `status`. Features marked `in-development` show a "Coming soon" label, or are left off (the owner decides).
+3. **Problems it solves:** the problems in `content/problems.ts` that name this product (§15.2), each with the features that solve it listed beneath. Every feature has a `status`. Features marked `in-development` show a "Coming soon" label, or are left off (the owner decides). A full feature list, built from `features[]`, can follow.
 4. **Customisation:** what can be tailored and how it's scoped. Mention that custom work is quoted separately.
 5. **Screenshots or a short video:** real product screenshots only, never mock-ups shown as real.
 6. **Pricing summary:** links to `/pricing`.
@@ -199,7 +201,7 @@ All three use the same template:
 
 Product-specific notes:
 
-- **`/travel-crm`.** Live at crm.aimdigitallimited.co.uk. Q1 was answered from the `travel-crm` code and its `docs/` folder, and confirmed by the owner on 13 December 2026.
+- **`/products/travel-crm`.** Live at crm.aimdigitallimited.co.uk. Q1 was answered from the `travel-crm` code and its `docs/` folder, and confirmed by the owner on 13 December 2026.
   - **Available today:**
     - Leads for 9 trip types: flight (including multi-city), hotel, visa, tour, Umrah, Hajj, insurance, package and other.
     - A duplicate check by phone number, a lead inbox, "available leads" and "my leads", assignment rules, follow-up reminders, a history of remarks, and the past trips of repeat customers.
@@ -217,7 +219,7 @@ Product-specific notes:
     - Multi-factor authentication and the remaining security hardening.
     - An accountant's sign-off of the posting rules (CRM Phase 4).
   - **UK fit:** the ledger is PKR-only, and tax is set up for Pakistan (PRA sales tax and withholding tax). Resolve Q11 before the page promises accounting to UK agencies.
-- **`/travel-websites`.** Q2 was answered from the `travel-app` code and its `docs/` folder, and confirmed by the owner on 13 December 2026. The product is a full travel booking and enquiry platform with its own admin panel, not a template.
+- **`/products/travel-websites`.** Q2 was answered from the `travel-app` code and its `docs/` folder, and confirmed by the owner on 13 December 2026. The product is a full travel booking and enquiry platform with its own admin panel, not a template.
   - **Available today:**
     - Flight search through Sabre, with passenger details and checkout.
     - Umrah and tour packages, visas, visa consultancy, travel insurance, transport booking, destinations, activities and a blog.
@@ -235,7 +237,7 @@ Product-specific notes:
   - **Proof points:**
     - EasyTrip (easytrip.com.pk), the live example.
     - Faremakers (website, admin panel, JazzCash payments, cash on delivery).
-- **`/travel-chatbot`.**
+- **`/products/travel-chatbot`.**
   - Headline direction: "WhatsApp, Instagram & Facebook chatbot for travel agencies — in development."
   - Explain the planned capabilities **as plans**, not facts.
   - The main CTA is **Join early access**, which goes to `/demo?interest=chatbot`.
@@ -247,7 +249,7 @@ Product-specific notes:
 
 These are short landing pages, used for outreach links and for SEO:
 
-- the segment's specific pains
+- the segment's specific problems: the entries in `content/problems.ts` tagged with the segment (§15.6)
 - which product features solve them
 - a relevant FAQ
 - a demo CTA
@@ -305,14 +307,14 @@ Add a `Travel` category to `content/faqs.ts`. The owner writes or approves the a
 
 Fill in the `[TBC]` values when the owner confirms them.
 
-| Plan                            | Includes                                                                 | Setup fee              | Monthly              | Annual |
-| ------------------------------- | ------------------------------------------------------------------------ | ---------------------- | -------------------- | ------ |
-| **CRM Starter**                 | Travel CRM, up to [TBC] users, email support                             | £[TBC]                 | £[TBC]               | £[TBC] |
-| **CRM Growth**                  | Travel CRM, up to [TBC] users, onboarding and training, priority support | £[TBC]                 | £[TBC]               | £[TBC] |
-| **Travel Website**              | Website build, hosting and care, enquiry forms that feed the CRM         | £[TBC]                 | £[TBC]               | £[TBC] |
-| **Agency Bundle** (recommended) | CRM Growth + Travel Website at a bundle discount                         | £[TBC]                 | £[TBC]               | £[TBC] |
-| **Chatbot**                     | Early access, founding-agency terms                                      | n/a                    | [Founding offer TBC] | n/a    |
-| **Customisation**               | Features built to your requirements                                      | Quoted after discovery | n/a                  | n/a    |
+| Plan                            | Includes                                                                                 | Setup fee              | Monthly              | Annual |
+| ------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------- | -------------------- | ------ |
+| **CRM Starter**                 | Travel CRM, up to [TBC] users, email support                                             | £[TBC]                 | £[TBC]               | £[TBC] |
+| **CRM Growth**                  | Travel CRM, up to [TBC] users, onboarding and training, priority support                 | £[TBC]                 | £[TBC]               | £[TBC] |
+| **Travel Website**              | Website build, hosting and care. Sending website bookings to the CRM is planned (§15.3). | £[TBC]                 | £[TBC]               | £[TBC] |
+| **Agency Bundle** (recommended) | CRM Growth + Travel Website at a bundle discount                                         | £[TBC]                 | £[TBC]               | £[TBC] |
+| **Chatbot**                     | Early access, founding-agency terms                                                      | n/a                    | [Founding offer TBC] | n/a    |
+| **Customisation**               | Features built to your requirements                                                      | Quoted after discovery | n/a                  | n/a    |
 
 Pricing page FAQ: contract length, cancellation, VAT, Meta messaging fees (for the chatbot), payment methods.
 
@@ -354,6 +356,7 @@ One form handles both demo requests and early-access signups. The `interest` fie
 | teamSize         | enum           | ✓        | Just me · 2–5 · 6–15 · 16–50 · 50+                                                                   |
 | interest         | multi-select   | ✓        | Travel CRM · Travel website · Chatbot (early access) · Customisation                                 |
 | currentTools     | text ≤300      | –        | "What do you use today? (e.g. spreadsheets, another CRM)"                                            |
+| problems         | multi-select   | –        | "What's your biggest problem today?" The options come from `content/problems.ts` (§15.2).            |
 | message          | textarea ≤5000 | –        |                                                                                                      |
 | website          | honeypot       | –        | Same as the quote form                                                                               |
 | requestId        | uuid           | ✓        | Same as the quote form                                                                               |
@@ -381,11 +384,11 @@ If the owner uses a scheduling tool (Q7), set `NEXT_PUBLIC_BOOKING_URL` and show
 | **T3**  | P2  | Run `npm audit fix` for the non-breaking fixes (cross-spawn, minimatch). Track Prisma's `effect` advisory: don't downgrade Prisma via `--force`, wait for an upstream release. Bump `fast-xml-parser` (a devDependency) to ≥5.12.1.                                                                                | `package.json`, lockfile                                     | No critical findings. Build and tests pass. The remaining advisories are documented.                                                |
 | **T4**  | P1  | Add rate limiting (Upstash) and Turnstile to `/api/quote` and `/api/demo`. Document the env vars.                                                                                                                                                                                                                  | `app/api/quote/route.ts`, new `app/api/demo/route.ts`, forms | Requests over the limit return 429. Requests without a valid Turnstile token are rejected. The forms still work with JavaScript on. |
 | **T5**  | P2  | Make `/` static or cached. Stop calling `connection()` on the homepage path: cache the post list with `unstable_cache` and a `posts` tag (see the caching guide referenced at the top). `refreshBlog()` in `app/admin/actions.ts` already calls `revalidatePath("/")`, so also add `revalidateTag("posts")` there. | `lib/blog.ts`, `app/admin/actions.ts`, `app/page.tsx`        | The build shows `/` as static or ISR, not `ƒ`. Publishing a post in the admin updates the homepage.                                 |
-| **T6**  | P1  | Add a default Open Graph image (`app/opengraph-image.tsx` or `.png`; see `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`). Product pages get their own.                                                                                                                               | `app/`                                                       | Sharing `/` and `/travel-crm` in WhatsApp and LinkedIn shows a branded preview.                                                     |
+| **T6**  | P1  | Add a default Open Graph image (`app/opengraph-image.tsx` or `.png`; see `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`). Product pages get their own.                                                                                                                               | `app/`                                                       | Sharing `/` and `/products/travel-crm` in WhatsApp and LinkedIn shows a branded preview.                                            |
 | **T7**  | P1  | Analytics (GA4 or a privacy-friendly alternative) that **loads only after consent**, with consent denied by default and withdrawable (this follows `docs/architecture.md` Phase 4). Add `GOOGLE_SITE_VERIFICATION` to the metadata.                                                                                | `app/layout.tsx`, new consent component                      | No analytics requests before consent. Events fire after consent (§10).                                                              |
 | **T8**  | P2  | Use one public email address: choose `info@` or `support@`, then put it in `config/site.ts` and reference it everywhere.                                                                                                                                                                                           | `config/site.ts`, `lib/quote.ts`, `app/api/quote/route.ts`   | `grep -r "@aimdigitallimited"` shows the address in one place only.                                                                 |
 | **T9**  | P1  | Add every new route to the sitemap and give each page its own `metadata` (title, description, canonical).                                                                                                                                                                                                          | `app/sitemap.ts`, new pages                                  | `/sitemap.xml` lists every new route. Each page has a unique title and description.                                                 |
-| **T10** | P2  | Add an `Organization` JSON-LD to the layout. Add `SoftwareApplication` to `/travel-crm`, with `offers` **only when the price is not null**. Add no review or rating markup. Extend the `JsonLd` type union.                                                                                                        | `lib/schema/json-ld.tsx`, layout, product pages              | The pages pass Google's Rich Results Test.                                                                                          |
+| **T10** | P2  | Add an `Organization` JSON-LD to the layout. Add `SoftwareApplication` to `/products/travel-crm`, with `offers` **only when the price is not null**. Add no review or rating markup. Extend the `JsonLd` type union.                                                                                               | `lib/schema/json-ld.tsx`, layout, product pages              | The pages pass Google's Rich Results Test.                                                                                          |
 | **T11** | P2  | Update the stale docs: the service count in `docs/architecture.md`, and the README routes.                                                                                                                                                                                                                         | `docs/`, `README.md`                                         | The docs match the code.                                                                                                            |
 
 ### Content and trust tickets
@@ -429,16 +432,17 @@ T1, T2, T3, T8, C1, C2.
 
 **Blocked on:**
 
-- Q4, for `/travel-chatbot`.
-- Q11, for the accounting claims on `/travel-crm`.
+- Q4, for `/products/travel-chatbot`.
+- Q11, for the accounting claims on `/products/travel-crm`.
+- Q14, before the problem list goes live. Build with the draft in §15.2 until then.
 
-Q1 and Q2 were answered on 13 December 2026, so `/travel-websites` and the feature lists in `content/products.ts` can start now.
+Q1 and Q2 were answered on 13 December 2026, so `/products/travel-websites` and the feature lists in `content/products.ts` can start now.
 
-1. `content/products.ts` and `content/pricing.ts`, with zod schemas and placeholder prices
-2. The shared `ProductPage` component, then `/travel-crm`, `/travel-websites` and `/travel-chatbot`
+1. `content/problems.ts`, `content/products.ts` and `content/pricing.ts`, with zod schemas and placeholder prices (PD1)
+2. `ProblemCard` and `ProductCard` (PD2), the `/products` page (PD3), then the shared `ProductPage` template at `app/products/[slug]/page.tsx` (PD4)
 3. `/pricing`
-4. `/demo` and `/api/demo` (with T4)
-5. The homepage rewrite (§5.1), the navigation change (§4.2), C5 and C6
+4. `/demo` and `/api/demo`, with T4 and the problem field (PD6)
+5. The homepage rewrite (§5.1), the navigation change (§4.2), C5, C6, PD5 and PD7
 6. T6 (OG images) and T9 (sitemap and metadata)
 
 ### Phase 2: Trust and measurement
@@ -460,14 +464,14 @@ Add a currency field to the plans, regional landing pages (`/for/uae-travel-agen
 
 ## 10. Analytics events (after consent)
 
-| Event                     | Trigger                                   | Parameters                               |
-| ------------------------- | ----------------------------------------- | ---------------------------------------- |
-| `demo_request_submitted`  | `/api/demo` succeeds                      | `agency_type`, `team_size`, `interest[]` |
-| `early_access_submitted`  | Demo form succeeds with chatbot selected  | `agency_type`                            |
-| `quote_request_submitted` | `/api/quote` succeeds                     | `service`                                |
-| `cta_click`               | Any "Book a demo" or "See pricing" button | `location`, `label`                      |
-| `whatsapp_click`          | WhatsApp link clicked                     | `location`                               |
-| `pricing_view`            | `/pricing` viewed                         | (none)                                   |
+| Event                     | Trigger                                   | Parameters                                             |
+| ------------------------- | ----------------------------------------- | ------------------------------------------------------ |
+| `demo_request_submitted`  | `/api/demo` succeeds                      | `agency_type`, `team_size`, `interest[]`, `problems[]` |
+| `early_access_submitted`  | Demo form succeeds with chatbot selected  | `agency_type`                                          |
+| `quote_request_submitted` | `/api/quote` succeeds                     | `service`                                              |
+| `cta_click`               | Any "Book a demo" or "See pricing" button | `location`, `label`                                    |
+| `whatsapp_click`          | WhatsApp link clicked                     | `location`                                             |
+| `pricing_view`            | `/pricing` viewed                         | (none)                                                 |
 
 **Funnel to report each month:** visits → demo requests → demos held → pilots → paying agencies.
 
@@ -479,14 +483,16 @@ The last three steps are tracked outside the site, in the sales sheet or CRM.
 
 Check the search volume of each term with a keyword tool before writing. Each term maps to a page.
 
-| Term (to validate)                                     | Target page                                      |
-| ------------------------------------------------------ | ------------------------------------------------ |
-| travel agency CRM UK / CRM for travel agents           | `/travel-crm`                                    |
-| travel agent website design UK                         | `/travel-websites`                               |
-| Umrah travel agency software / Umrah CRM               | `/for/umrah-agencies`                            |
-| homeworking travel agent software                      | `/for/uk-travel-agents`                          |
-| WhatsApp chatbot for travel agency                     | `/travel-chatbot`                                |
-| how to manage travel enquiries / travel quote template | blog posts and the shop's travel templates (§14) |
+| Term (to validate)                                                                      | Target page                                          |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| travel agency CRM UK / CRM for travel agents                                            | `/products/travel-crm`                               |
+| travel agent website design UK                                                          | `/products/travel-websites`                          |
+| travel agency software                                                                  | `/products`                                          |
+| Umrah travel agency software / Umrah CRM                                                | `/for/umrah-agencies`                                |
+| homeworking travel agent software                                                       | `/for/uk-travel-agents`                              |
+| WhatsApp chatbot for travel agency                                                      | `/products/travel-chatbot`                           |
+| how to manage travel enquiries / travel quote template                                  | blog posts and the shop's travel templates (§14)     |
+| travel agency lead follow-up / track profit per booking (one term per problem in §15.2) | a blog post per problem, linking to its product page |
 
 ---
 
@@ -501,20 +507,22 @@ Check the search volume of each term with a keyword tool before writing. Each te
 
 ## 13. Open questions for the owner (blocking items marked ●)
 
-| #     | Question                                                                                                                                                                                                               | Blocks                                        |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Q1    | ✅ Answered 13 Dec 2026: the CRM feature lists in §5.2                                                                                                                                                                 | Phase 1 `/travel-crm`                         |
-| Q2    | ✅ Answered 13 Dec 2026: the website feature lists in §5.2. Hosting and maintenance terms moved to Q5                                                                                                                  | Phase 1 `/travel-websites`                    |
-| Q3    | Where is CRM data hosted (UK, EU or elsewhere)? Which subprocessors are used? Is a DPA available?                                                                                                                      | `/data-protection`                            |
-| ● Q4  | Chatbot: which channel comes first? Rough target date? What are the founding-agency terms?                                                                                                                             | Phase 1 `/travel-chatbot`                     |
-| Q5    | Prices for each plan in §6.2, VAT registration, contract length, cancellation terms, and website hosting and maintenance terms                                                                                         | `/pricing` (placeholders until answered)      |
-| Q6    | Faremakers results, the testimonial author's name, and logo permission for each client                                                                                                                                 | C1, C4                                        |
-| Q7    | Do you use a scheduling tool (Calendly or similar)?                                                                                                                                                                    | §7.3                                          |
-| Q8    | Should demo and early-access requests be stored in the database, or only emailed?                                                                                                                                      | §7.2                                          |
-| Q9    | ✅ Answered 13 Dec 2026: the store runs on Payhip at shop.aimdigitallimited.co.uk. The plan is in §14, and S6 links the two sites.                                                                                     | Phase 3                                       |
-| Q10   | ✅ Answered: `support@` everywhere.                                                                                                                                                                                    | T8                                            |
-| ● Q11 | The CRM ledger is PKR-only and set up for Pakistani tax. Should GBP and VAT be added before onboarding UK agencies, or should the CRM be sold in Pakistan first while the UK pages lead with leads, sales and reports? | Phase 1 `/travel-crm`, the first market in §1 |
-| Q12   | Which travel templates should the shop sell? Which are free lead magnets and which are paid, and at what prices?                                                                                                       | S5 in §14                                     |
+| #     | Question                                                                                                                                                                                                                         | Blocks                                                 |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Q1    | ✅ Answered 13 Dec 2026: the CRM feature lists in §5.2                                                                                                                                                                           | Phase 1 `/products/travel-crm`                         |
+| Q2    | ✅ Answered 13 Dec 2026: the website feature lists in §5.2. Hosting and maintenance terms moved to Q5                                                                                                                            | Phase 1 `/products/travel-websites`                    |
+| Q3    | Where is CRM data hosted (UK, EU or elsewhere)? Which subprocessors are used? Is a DPA available?                                                                                                                                | `/data-protection`                                     |
+| ● Q4  | Chatbot: which channel comes first? Rough target date? What are the founding-agency terms?                                                                                                                                       | Phase 1 `/products/travel-chatbot`                     |
+| Q5    | Prices for each plan in §6.2, VAT registration, contract length, cancellation terms, and website hosting and maintenance terms. Is the CRM priced per user or per agency? (The CRM already stores a user limit for each agency.) | `/pricing` (placeholders until answered)               |
+| Q6    | Faremakers results, the testimonial author's name, and logo permission for each client                                                                                                                                           | C1, C4                                                 |
+| Q7    | Do you use a scheduling tool (Calendly or similar)?                                                                                                                                                                              | §7.3                                                   |
+| Q8    | Should demo and early-access requests be stored in the database, or only emailed?                                                                                                                                                | §7.2                                                   |
+| Q9    | ✅ Answered 13 Dec 2026: the store runs on Payhip at shop.aimdigitallimited.co.uk. The plan is in §14, and S6 links the two sites.                                                                                               | Phase 3                                                |
+| Q10   | ✅ Answered: `support@` everywhere.                                                                                                                                                                                              | T8                                                     |
+| ● Q11 | The CRM ledger is PKR-only and set up for Pakistani tax. Should GBP and VAT be added before onboarding UK agencies, or should the CRM be sold in Pakistan first while the UK pages lead with leads, sales and reports?           | Phase 1 `/products/travel-crm`, the first market in §1 |
+| Q12   | Which travel templates should the shop sell? Which are free lead magnets and which are paid, and at what prices?                                                                                                                 | S5 in §14                                              |
+| Q13   | Founding-agency offer for the first UK agencies: how many agencies, what discount or locked price, for how long, and what we ask in return (feedback, a case study, logo permission)?                                            | §15.7, `/pricing`                                      |
+| ● Q14 | Confirm the problem list in §15.2. Which problems do your clients really have? Which 3–4 go on the homepage? Can we quote any client, with their permission, on the problem they had before?                                     | PD1, §5.1 item 2, `/products`                          |
 
 ---
 
@@ -535,7 +543,7 @@ This section answers Q9. The shop is a separate site at **shop.aimdigitallimited
 1. **Don't compete on generic templates.** Microsoft, Canva, Xero, Zoho and large free-template sites dominate searches like "invoice template" and "letterhead template". Three products won't rank there.
 2. **Build a travel-agency range.** For example: a travel agency invoice template, a travel quotation template, an Umrah package quotation template, an itinerary template for travel agents and a booking form template. Fewer sites compete for these searches, and the buyers are the people we want for the CRM. This is the Phase 3 lead magnet.
 3. **Rank on the main site, sell on Payhip.** Write the search-targeted content as blog posts on aimdigitallimited.co.uk, where we control metadata, structured data and Open Graph images. Each post links to the Payhip product. Payhip's blog has no meta description field, so it's the weaker place to rank.
-4. **Turn template buyers into CRM leads.** Each travel template's description links to `/travel-crm`, for example "Outgrown the spreadsheet? See the Travel CRM".
+4. **Turn template buyers into CRM leads.** Each travel template's description links to `/products/travel-crm`, for example "Outgrown the spreadsheet? See the Travel CRM".
 5. **The rules in §1 apply to the shop too.** No unconfirmed claims and no invented reviews.
 
 ### 14.3 Tickets
@@ -548,7 +556,183 @@ Work through these in order. S1 comes first: if Google can't crawl the shop, not
 | **S2** | Submit `https://shop.aimdigitallimited.co.uk/sitemap.xml` in Search Console, because the shop's robots.txt doesn't point to it.                                                                                                                                                                                                                                                                                                                                                                                                                             | Search Console                                           | Search Console reads the sitemap without errors and lists its URLs as discovered.                                                                                 |
 | **S3** | Fill in Payhip's SEO settings. (a) Put the search phrase in each product title. (b) Write a unique description for each product: what's included, file formats, which software opens it, who it's for, and a short FAQ. (c) Add alt text to every product image (the product's Advanced Options → cog icon). (d) Set an SEO description on the "All Products" collection (Advanced Options → "Edit collection page SEO description"); otherwise Payhip uses the "About me" text. (e) Set a meta title on each custom page (cog icon → Page Settings → SEO). | Payhip dashboard                                         | Every product has its own title, a description with no text copied from another product, and alt text on every image. The collection has its own SEO description. |
 | **S4** | Check the UK name for the vehicle bill of sale. UK buyers usually search "car sale receipt" or "private car sale agreement". In England and Wales, a "bill of sale" is also a loan secured on goods (logbook loans). Compare search volumes before renaming.                                                                                                                                                                                                                                                                                                | Payhip dashboard                                         | The product title and URL use the term with the higher UK search volume.                                                                                          |
-| **S5** | Publish the travel-agency templates from §14.2. The owner chooses which templates to make, which are free and which are paid (Q12). Each description links to `/travel-crm` once that page exists.                                                                                                                                                                                                                                                                                                                                                          | Payhip dashboard                                         | At least 3 travel templates are live, and each links to the CRM page.                                                                                             |
+| **S5** | Publish the travel-agency templates from §14.2. The owner chooses which templates to make, which are free and which are paid (Q12). Each description links to `/products/travel-crm` once that page exists.                                                                                                                                                                                                                                                                                                                                                 | Payhip dashboard                                         | At least 3 travel templates are live, and each links to the CRM page.                                                                                             |
 | **S6** | Link the two sites. Add `shopUrl` to `site` in `config/site.ts` and a "Templates shop" link to the footer. In Payhip's store builder, add a header link back to aimdigitallimited.co.uk (Header → Navigation Links). **Main site built 13 Dec 2026:** the footer link opens in a new tab and keeps the referrer, so the shop's analytics can see visits from the main site. **Still to do:** the Payhip header link.                                                                                                                                        | `config/site.ts`, `components/layout/footer.tsx`, Payhip | The main site's footer links to the shop, and the shop's header links to the main site.                                                                           |
 | **S7** | Write a blog post on the main site for each travel template, targeting its search phrase (for example "travel quotation template"). Publish them through the existing admin, as part of the Phase 3 schedule.                                                                                                                                                                                                                                                                                                                                               | Blog admin                                               | Every travel template has a matching post that links to its Payhip page.                                                                                          |
 | **S8** | Optional. Ask buyers to review the product on Payhip, and consider Payhip's affiliate programme for links and sales. Later, list the templates on Etsy and pin them on Pinterest.                                                                                                                                                                                                                                                                                                                                                                           | Payhip, other channels                                   | The products show only reviews from real buyers.                                                                                                                  |
+
+---
+
+## 15. Products section: problems first
+
+On 13 December 2026 the owner asked for the products to be listed in a section like Services. They also wanted the section to show travel companies' problems and how we solve them, not only what we sell. This section plans it. It builds on the positioning in §1 and the confirmed feature lists in §5.2.
+
+### 15.1 Recommendation
+
+**Lead with the agency's problems, then show the product that solves each one.** Agencies pay for a fix to a problem, such as "we lose WhatsApp enquiries", not for a feature list. A page built around problems also matches what agencies search for ("how to manage travel enquiries"), and it gives every demo a starting question.
+
+- **Give products their own section like Services, but not the service template.** Service pages show what's included, deliverables, an hourly rate and "Request a quote". Product pages show the problems they solve, features with a status, screenshots, monthly plans and "Book a demo".
+- **Sell one platform, not three equal products.** The CRM is the core and the recurring revenue. The website brings in enquiries. The chatbot is an early-access add-on.
+- **Sell through demos, not a free trial.** The CRM has no sign-up flow: we create each agency's account and customise it. Customisation is our differentiator, and the demo is where we show it.
+- **Keep the word "SaaS" off the pages.** Agencies search for "travel agency CRM" or "travel agency software", not "SaaS". Say "monthly plans" and "hosted for you".
+- **Offer founding-agency terms to the first UK agencies (Q13).** We have no UK clients yet. Better terms in exchange for feedback, a case study and logo permission help fill that gap.
+- **Keep two things out of Products.** Agency services (eBay, SEO and the others) stay under "Other services" in the footer (§4.2). The Payhip templates are one-off downloads, not software plans, so they stay as the footer's "Templates shop" link (§14).
+
+**Rules for problems:**
+
+1. List a problem only if a confirmed feature solves it today ("Available today" in §5.2). Otherwise label the fix "Early access" and describe it as a plan.
+2. Write each problem in the agency's own words. The owner confirms the list (Q14). A real client quote, used with permission, is better than our wording.
+3. The rules in §1 still apply: no unconfirmed claims, and the chatbot is labelled "Early access" everywhere.
+
+### 15.2 Problems we solve (draft, the owner confirms in Q14)
+
+| ID   | Problem, in the agency's words                                                    | How we solve it                                                                                                                                                          | Product | Status                                                                      |
+| ---- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | --------------------------------------------------------------------------- |
+| PB1  | "Enquiries come in by WhatsApp, phone, email and the website, and some get lost." | Website enquiry forms can send enquiries straight to the CRM inbox, and admins get a notification. Every lead is in one inbox, with a duplicate check by phone number.   | CRM     | Available. WhatsApp, Instagram and Facebook capture is early access (PB10). |
+| PB2  | "Leads go cold because nobody follows up."                                        | Assignment rules, follow-up reminders, a history of remarks and a "my leads" list for each agent.                                                                        | CRM     | Available                                                                   |
+| PB3  | "Two agents chase the same customer, or leads sit untouched."                     | A pool of available leads. When an agent takes a lead, it's locked to them and no one else can take it. The duplicate check stops the same customer being entered twice. | CRM     | Available. The owner confirms the per-agent lead limit before we claim it.  |
+| PB4  | "We don't know which bookings or staff make money."                               | Each sale records the PNR, airline, sector and taxes, and profit is calculated automatically. Staff and customer profit reports, and a sales graph.                      | CRM     | Available                                                                   |
+| PB5  | "Cash and receipts are hard to control."                                          | A receipt counts only after a second admin approves it. Customers can check a receipt through a link. An edit log and an activity audit trail.                           | CRM     | Available                                                                   |
+| PB6  | "We have several branches but no single view."                                    | Each user belongs to one branch, and staff who aren't admins see only their own branch's records. Admins see every branch and its reports.                               | CRM     | Available                                                                   |
+| PB7  | "Customers can't search or book online. Our website is just a brochure."          | The agency's own travel website, with flight search (Sabre), Umrah and tour packages, visas, insurance, customer accounts and an admin panel.                            | Website | Available. Card payments and hotel search are not live yet (§5.2).          |
+| PB8  | "Off-the-shelf software doesn't fit how we work."                                 | We customise the CRM and the website to the agency's workflow. Custom work is quoted after discovery.                                                                    | All     | Available                                                                   |
+| PB9  | "Switching systems means losing our data."                                        | The CRM imports data from the agency's previous system.                                                                                                                  | CRM     | Available                                                                   |
+| PB10 | "We miss WhatsApp and Instagram enquiries after hours."                           | The WhatsApp, Instagram and Facebook chatbot, now in development. Founding agencies help decide what it does first.                                                      | Chatbot | Early access. Never describe it in the present tense.                       |
+
+**Left out for now:**
+
+- **"Our accounts are in spreadsheets."** The CRM's ledger, statements and cash book solve this, but the ledger is PKR-only and set up for Pakistani tax. Keep it off UK pages until Q11 is answered. It can be used for Pakistan.
+- **"We type website bookings into the CRM again."** Sending bookings from the travel website to the CRM is planned, not started (`docs/CRM_SYNC_READINESS.md` in the `travel-app` repo). Add this problem when the sync ships.
+
+### 15.3 What each product is and how it's sold
+
+| Product        | Status       | What the agency gets                                                                                                  | How it's charged                                                                                     | Main CTA          |
+| -------------- | ------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
+| Travel CRM     | Available    | A hosted CRM. Each agency has its own company account, with its own users and branches. Staff sign in from a browser. | A setup fee plus a monthly plan, tiered by number of users (Q5). Customisation is quoted separately. | Book a demo       |
+| Travel Website | Available    | The agency's own branded booking website. Each agency gets a separate site, hosted and maintained by us.              | A build or setup fee plus monthly hosting and care (Q5).                                             | Book a demo       |
+| Chatbot        | Early access | Not built yet. Founding agencies help shape it.                                                                       | Founding offer (Q4)                                                                                  | Join early access |
+| Agency Bundle  | Available    | The CRM and the website together, supported by one team. Sending website bookings to the CRM is planned.              | A bundle discount (§6.2)                                                                             | Book a demo       |
+
+**How products differ from services:**
+
+|                     | Services (`/services`)                             | Products (`/products`)                                                |
+| ------------------- | -------------------------------------------------- | --------------------------------------------------------------------- |
+| What the buyer asks | "Can you do this job for me?"                      | "Will this fix my problem, and what does it cost each month?"         |
+| Price               | Hourly, quoted for each project                    | A setup fee plus a monthly plan                                       |
+| Main CTA            | Request a quote                                    | Book a demo, or Join early access                                     |
+| Proof               | Past projects                                      | Problems solved, real screenshots, a live example and case studies    |
+| Page sections       | What's included, deliverables, process, comparison | Problems it solves, features with a status, customisation, plans, FAQ |
+
+### 15.4 Where the problems appear
+
+| Place                       | What it shows                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| Homepage (§5.1 item 2)      | 3–4 problems marked `homepage: true`, each linking to its product page          |
+| `/products` (§15.5)         | Every problem as a grid, followed by the product cards                          |
+| Product pages (§5.2 item 3) | The problems that name the product, each with the features that solve it        |
+| Segment pages (§5.3)        | The problems tagged with the segment                                            |
+| Demo form (§7.1)            | "What's your biggest problem today?", as an optional multi-select               |
+| Analytics (§10)             | `problems[]` on `demo_request_submitted`, to show which problems bring in leads |
+| Blog (§11, Phase 3)         | One post for each top problem, linking to its product page                      |
+
+### 15.5 The `/products` page, URLs and navigation
+
+**Sections of `/products`, in order:**
+
+1. **Hero:** "Travel software that fits how your agency works", with Book a demo.
+2. **Problems we solve:** a `ProblemCard` grid from §15.2. Each card shows the problem, how we solve it, a link to the product and a status badge.
+3. **Products:** three `ProductCard`s with status badges.
+4. **How they work together:** the website brings in enquiries, the CRM manages leads, sales and reports, and the chatbot is planned for WhatsApp and social enquiries. Label the planned parts (booking sync and the chatbot) as planned.
+5. **Which do I need?** A short table:
+   - organise leads, sales and reports → Travel CRM
+   - online bookings and a better website → Travel Website
+   - both → Agency Bundle
+6. **Built around you:** how customisation works (§5.1 item 4).
+7. **Pricing teaser:** links to `/pricing`.
+8. **FAQ:** from the Travel category (§5.6).
+9. **CTA:** Book a demo.
+
+**URLs:**
+
+- The pages are `/products`, `/products/travel-crm`, `/products/travel-websites` and `/products/travel-chatbot`. They mirror `/services/[slug]` and replace the flat routes planned earlier (§4.1).
+- Breadcrumbs: Products → product name.
+- Every page gets its own title and description, and is added to the sitemap (T9).
+
+**Navigation:** see §4.2.
+
+### 15.6 Data model
+
+Two content files, following the zod pattern in `content/services.ts`. `problems.ts` imports `productSlugs` from `products.ts`. A feature's `problems` ids are plain strings, so the two files don't import each other in a loop. The content tests check the ids (PD1).
+
+```ts
+// content/products.ts
+export const productSlugs = [
+  "travel-crm",
+  "travel-websites",
+  "travel-chatbot",
+] as const;
+export const productSchema = z.object({
+  slug: z.enum(productSlugs),
+  name: z.string().min(1), // "Travel CRM"
+  status: z.enum(["available", "early-access"]),
+  tagline: z.string().min(1), // one-line outcome for the card
+  answer: z.string().min(1), // answer-first summary, like services
+  icon: z.enum(["users", "globe", "message"]), // add to the icon map in components/cards.tsx
+  audience: z.array(z.string().min(1)).min(1),
+  features: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        description: z.string().min(1),
+        status: z.enum(["available", "in-development"]),
+        problems: z.array(z.string()), // ids from content/problems.ts
+      }),
+    )
+    .min(1),
+  customisation: z.array(z.string().min(1)),
+  delivery: z.string().min(1), // e.g. "Hosted by us. Your team signs in from any browser."
+  planIds: z.array(z.string()), // ids from content/pricing.ts
+  proof: z.object({
+    projectSlugs: z.array(z.string()), // from content/projects.ts
+    liveUrl: z.url().nullable(),
+  }),
+  faqCategory: z.string(),
+});
+```
+
+```ts
+// content/problems.ts
+export const problemSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/), // e.g. "lost-enquiries" (PB1)
+  problem: z.string().min(1), // in the agency's words
+  detail: z.string().min(1),
+  solution: z.string().min(1), // one or two sentences, confirmed features only
+  products: z.array(z.enum(productSlugs)).min(1),
+  status: z.enum(["available", "early-access"]),
+  segments: z.array(z.enum(["uk-travel-agents", "umrah-agencies"])),
+  homepage: z.boolean().default(false),
+});
+```
+
+### 15.7 Selling beyond the page
+
+- **Demo flow.** `/demo` → discovery call → we set up the agency's company account → onboarding and training → monthly plan. Customisation is scoped in the discovery call.
+- **Founding agencies (Q13).** Offer the first UK agencies better terms in exchange for feedback, a case study and logo permission. Each one becomes proof for the next.
+- **Lead with the bundle.** On `/pricing` and in demos, recommend the Agency Bundle (§6.2). The CRM keeps customers, and the website brings in enquiries.
+- **Start every demo with the agency's problems.** Use the problems the agency picked on the form (§7.1). Track which problems turn into paying agencies, and move those to the homepage.
+- **Cross-link from the SaaS service.** On `/services/saas-development`, add "We build and run our own travel software. See our products." Running our own products is proof for that service.
+- **UK accounting (Q11).** Until Q11 is answered, UK pages lead with leads, sales, reports and control, not accounting.
+
+### 15.8 Tickets
+
+PD1–PD5 resolve F1 and part of F2, so they are P0.
+
+| ID      | Sev | Task                                                                                                                                                 | Files                                                            | Acceptance criteria                                                                                                                                                                                                                                                                                                           |
+| ------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **PD1** | P0  | Add `content/problems.ts` and `content/products.ts` with the schemas in §15.6, filled from §15.2 and §5.2. Add content tests.                        | `content/`, `tests/content.test.ts`                              | Both files parse. The tests check that slugs and ids are unique, every problem names an existing product, every feature's `problems` ids exist, and every problem is solved by at least one feature. A problem whose features are all `in-development` has `status: "early-access"`. The chatbot has no `available` features. |
+| **PD2** | P0  | Add `ProblemCard` and `ProductCard` to `components/cards.tsx`, next to `ServiceCard`. Reuse the icon map and add a status badge.                     | `components/cards.tsx`                                           | Early-access items show an "Early access" badge. The cards work with a keyboard and on mobile.                                                                                                                                                                                                                                |
+| **PD3** | P0  | Build `/products` with the sections in §15.5.                                                                                                        | `app/products/page.tsx`                                          | It shows every problem, then the three products. It has its own metadata and is in the sitemap.                                                                                                                                                                                                                               |
+| **PD4** | P0  | Build `app/products/[slug]/page.tsx` with the §5.2 template, including "Problems it solves". Use `generateStaticParams` and `dynamicParams = false`. | `app/products/[slug]/page.tsx`                                   | The three pages build as static pages, and an unknown slug returns 404. No product page shows an hourly rate or "Request a quote".                                                                                                                                                                                            |
+| **PD5** | P0  | Add the homepage problems section and product cards (§5.1 items 2–3), the navigation (§4.2) and the footer "Products" column.                        | `app/page.tsx`, `config/site.ts`, `components/layout/footer.tsx` | The homepage shows the `homepage: true` problems and the three product cards. The nav matches §4.2.                                                                                                                                                                                                                           |
+| **PD6** | P1  | Add the optional problem field to the demo form and its email, and the `problems[]` analytics parameter.                                             | `lib/demo.ts`, the demo form, `app/api/demo/route.ts`            | The options come from `content/problems.ts`. The demo email lists the problems picked.                                                                                                                                                                                                                                        |
+| **PD7** | P2  | Link from `/services/saas-development` to `/products`.                                                                                               | `content/services.ts`, `app/services/[slug]/page.tsx`            | The SaaS service page links to `/products`.                                                                                                                                                                                                                                                                                   |
