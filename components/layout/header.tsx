@@ -1,24 +1,18 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { navigation, site } from "@/config/site";
 import { Container } from "@/components/section";
 import { Button } from "@/components/ui/button";
+import { getSiteSettings } from "@/lib/site-settings";
+import { SiteLogo } from "./site-logo";
 import { ThemeToggle } from "./theme-provider";
-export function Header() {
+export async function Header() {
+  const { logo, logoDark } = await getSiteSettings();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <Container className="flex min-h-22 flex-wrap items-center justify-between gap-2 py-3">
-        <Link href="/" aria-label="AIM Digital home" className="logo-window">
-          <Image
-            src="/brand/aim-digital.webp"
-            alt="AIM Digital — Empowering Vision"
-            width={1559}
-            height={520}
-            priority
-            sizes="400px"
-            className="logo-image"
-          />
+        <Link href="/" aria-label="AIM Digital home" className="shrink-0">
+          <SiteLogo logo={logo} logoDark={logoDark} preload />
         </Link>
         <nav
           aria-label="Main navigation"

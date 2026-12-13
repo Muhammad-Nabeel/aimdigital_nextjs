@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
+import { mediaBaseUrl, uploadFolder } from "./lib/media";
+
+// Uploaded covers are served from Cloudflare R2. The host is fixed at build time,
+// so set CLOUDFLARE_R2_PUBLIC_URL before building.
+const media = mediaBaseUrl();
 const config: NextConfig = {
   poweredByHeader: false,
+  // The quote form sends through SMTP, which needs Node's own net and tls modules.
+  serverExternalPackages: ["nodemailer"],
+  images: {
+    remotePatterns: media ? [new URL(`${media}/${uploadFolder}/**`)] : [],
+  },
   outputFileTracingIncludes: {
     "/*": ["./content/blog/**/*.md", "./content/blog/**/*.mdx"],
   },

@@ -21,6 +21,7 @@ const siteSchema = z.object({
     country: z.string(),
   }),
   socials: z.object({ facebook: z.url(), linkedin: z.url(), clutch: z.url() }),
+  shopUrl: z.url(),
   // Internal path or an external booking tool URL.
   bookingUrl: z.union([z.url(), z.string().regex(/^\/[a-z0-9/-]*$/)]),
   quoteUrl: z.string(),
@@ -76,6 +77,8 @@ export const site = siteSchema.parse({
     linkedin: "https://www.linkedin.com/company/aim-digital-uk-limited",
     clutch: "https://clutch.co/profile/aim-digital-uk",
   },
+  // Digital-products shop on Payhip (roadmap §14, S6). Supplied by the owner on 13 December 2026.
+  shopUrl: "https://shop.aimdigitallimited.co.uk",
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "/contact",
   quoteUrl: "/quote",
   locale: "en-GB",

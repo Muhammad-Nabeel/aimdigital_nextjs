@@ -39,6 +39,15 @@ model CaseStudy {
   @@map("case_studies")
 }
 
+// One row (id = 1). Validated fields (lib/site-settings.ts); parsed again on every read.
+model SiteSettings {
+  id         Int      @id
+  settings   Json
+  modifiedAt DateTime @map("modified_at")
+
+  @@map("site_settings")
+}
+
 // Single-admin tables: the id = 1 rows enforce one account and one setup key.
 model AdminUser {
   id           Int      @id

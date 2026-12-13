@@ -1,8 +1,9 @@
 # Site audit and travel-first development roadmap
 
 - **Date:** 11 December 2026
+- **Updated:** 13 December 2026. Q1 and Q2 are answered (see [§5.2](#52-product-pages-travel-crm-travel-websites-travel-chatbot)), and Q11 is new. Q9 is answered, [§14](#14-digital-products-shop) covers the digital-products shop, and Q12 is new.
 - **Scope:** this repository (the marketing site at aimdigitallimited.co.uk)
-- **Not in scope:** the digital-products store, which is not in this repo
+- **Also covered:** the digital-products shop at shop.aimdigitallimited.co.uk. It runs on Payhip, not in this repo (see [§14](#14-digital-products-shop)).
 - **Target market:** UK travel businesses first, global later
 - **Pricing:** placeholders only (see [§6](#6-pricing-placeholders))
 
@@ -98,16 +99,16 @@ At least one competitor, Travel Connect (travelconnect.pk, Pakistan), says in it
 
 ### 3.3 Technical
 
-| ID  | Sev | Finding                                                                                                                                                     | Location                                                   |
-| --- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| F14 | P1  | No analytics, so we can't measure conversions. `NEXT_PUBLIC_GA_MEASUREMENT_ID` and `GOOGLE_SITE_VERIFICATION` are in `.env.example` but no code reads them. | `.env.example`                                             |
-| F15 | P1  | There is no default Open Graph image. Shared links on WhatsApp, LinkedIn and Facebook show no preview. Only blog posts set `openGraph`.                     | `app/layout.tsx`                                           |
-| F16 | P1  | `/api/quote` has no rate limiting or captcha. The Upstash and Turnstile variables are in `.env.example` but unused, so bots can burn the Resend quota.      | `app/api/quote/route.ts`                                   |
-| F17 | P2  | The homepage renders dynamically on every request, because `getPosts()` calls `connection()` and `/` queries Postgres on each visit.                        | `lib/blog.ts`, `app/page.tsx`                              |
-| F18 | P2  | The site uses two email addresses: `info@` in `config/site.ts`, and `support@` in `lib/quote.ts` and the quote API's error message.                         | `config/site.ts`, `lib/quote.ts`, `app/api/quote/route.ts` |
-| F19 | P2  | The structured data only covers FAQPage and BreadcrumbList. There is no Organization schema, and no SoftwareApplication schema for the products.            | `lib/schema/json-ld.tsx`                                   |
-| F20 | P2  | 1 lint error, 2 failing tests and `npm audit` findings (details in T1–T3).                                                                                  | see §2                                                     |
-| F21 | P2  | `docs/architecture.md` still says "all eight services". There are now 10.                                                                                   | `docs/architecture.md`                                     |
+| ID  | Sev | Finding                                                                                                                                                        | Location                                                   |
+| --- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| F14 | P1  | No analytics, so we can't measure conversions. `NEXT_PUBLIC_GA_MEASUREMENT_ID` and `GOOGLE_SITE_VERIFICATION` are in `.env.example` but no code reads them.    | `.env.example`                                             |
+| F15 | P1  | There is no default Open Graph image. Shared links on WhatsApp, LinkedIn and Facebook show no preview. Only blog posts set `openGraph`.                        | `app/layout.tsx`                                           |
+| F16 | P1  | `/api/quote` has no rate limiting or captcha. The Upstash and Turnstile variables are in `.env.example` but unused, so bots can use up the Zoho sending limit. | `app/api/quote/route.ts`                                   |
+| F17 | P2  | The homepage renders dynamically on every request, because `getPosts()` calls `connection()` and `/` queries Postgres on each visit.                           | `lib/blog.ts`, `app/page.tsx`                              |
+| F18 | P2  | The site uses two email addresses: `info@` in `config/site.ts`, and `support@` in `lib/quote.ts` and the quote API's error message.                            | `config/site.ts`, `lib/quote.ts`, `app/api/quote/route.ts` |
+| F19 | P2  | The structured data only covers FAQPage and BreadcrumbList. There is no Organization schema, and no SoftwareApplication schema for the products.               | `lib/schema/json-ld.tsx`                                   |
+| F20 | P2  | 1 lint error, 2 failing tests and `npm audit` findings (details in T1–T3).                                                                                     | see §2                                                     |
+| F21 | P2  | `docs/architecture.md` still says "all eight services". There are now 10.                                                                                      | `docs/architecture.md`                                     |
 
 ---
 
@@ -198,8 +199,42 @@ All three use the same template:
 
 Product-specific notes:
 
-- **`/travel-crm`.** Needs a list of features that work today from the owner (open question Q1). Likely areas to confirm: leads and enquiries, quotations, invoices and receipts, bookings and passenger records, payments, follow-up reminders, user roles, reports.
-- **`/travel-websites`.** We need to know what is actually sold (Q2): a template or a custom design, whether it includes a booking engine or only enquiry forms, how it connects to the CRM, and hosting and maintenance. The Faremakers project (website, admin panel, JazzCash payments, cash-on-delivery) is the proof point.
+- **`/travel-crm`.** Live at crm.aimdigitallimited.co.uk. Q1 was answered from the `travel-crm` code and its `docs/` folder, and confirmed by the owner on 13 December 2026.
+  - **Available today:**
+    - Leads for 9 trip types: flight (including multi-city), hotel, visa, tour, Umrah, Hajj, insurance, package and other.
+    - A duplicate check by phone number, a lead inbox, "available leads" and "my leads", assignment rules, follow-up reminders, a history of remarks, and the past trips of repeat customers.
+    - A website enquiry form can send enquiries to the CRM inbox, and admins get a notification.
+    - Sales for tickets, visas, hotels, tours, Umrah, Hajj, insurance and packages, with PNR, airline, sector and taxes. Profit is calculated automatically.
+    - Refunds, printable invoices, and receipts the customer can verify through a link.
+    - A receipt counts only after a second admin approves it.
+    - Accounting: ledger, chart of accounts, trial balance, profit and loss, cash book, cash in hand, customer and agent statements, card charges, and expense, payment, transfer and journal vouchers.
+    - Multiple branches. Each user belongs to one branch, and staff who aren't admins see only their own branch's records.
+    - About 20 reports, including the sales graph, staff and customer profit, departures and tickets.
+    - User roles, an edit log, an activity audit trail, and data import from a previous system.
+  - **Do not claim yet:**
+    - SMS: no provider is connected.
+    - Balance sheet and cash-flow statements.
+    - Multi-factor authentication and the remaining security hardening.
+    - An accountant's sign-off of the posting rules (CRM Phase 4).
+  - **UK fit:** the ledger is PKR-only, and tax is set up for Pakistan (PRA sales tax and withholding tax). Resolve Q11 before the page promises accounting to UK agencies.
+- **`/travel-websites`.** Q2 was answered from the `travel-app` code and its `docs/` folder, and confirmed by the owner on 13 December 2026. The product is a full travel booking and enquiry platform with its own admin panel, not a template.
+  - **Available today:**
+    - Flight search through Sabre, with passenger details and checkout.
+    - Umrah and tour packages, visas, visa consultancy, travel insurance, transport booking, destinations, activities and a blog.
+    - Customer accounts with sign-up, Google sign-in and a dashboard.
+    - Payment by cash on delivery or at a branch.
+    - An admin panel with more than 20 sections, including bookings with status history, packages, SEO, media, reviews and settings.
+    - Spam protection on forms, SMTP email, Google Analytics and Google Tag Manager.
+  - **Do not claim yet:**
+    - Online card payments: Stripe, PayPal and others are planned.
+    - Hotel search: it returns placeholder results.
+    - Live flight fares on every site: Sabre can be switched off, and the site then shows a fare request form.
+    - Website bookings syncing into the CRM: planned, not started.
+    - An AI chatbot: the site's chat widget is a guided request form.
+  - **Hosting and maintenance terms:** not confirmed yet (see Q5).
+  - **Proof points:**
+    - EasyTrip (easytrip.com.pk), the live example.
+    - Faremakers (website, admin panel, JazzCash payments, cash on delivery).
 - **`/travel-chatbot`.**
   - Headline direction: "WhatsApp, Instagram & Facebook chatbot for travel agencies — in development."
   - Explain the planned capabilities **as plans**, not facts.
@@ -217,7 +252,7 @@ These are short landing pages, used for outreach links and for SEO:
 - a relevant FAQ
 - a demo CTA
 
-For the Umrah page, the pains are package quotations, group and passenger lists, document collection, instalment payments and hotel and transfer vouchers. **Confirm with the owner which of these the CRM supports today.**
+For the Umrah page, the pains are package quotations, group and passenger lists, document collection, instalment payments and hotel and transfer vouchers. Q1 confirms only Umrah and Hajj leads and sales. The CRM's vouchers are accounting vouchers, not hotel or transfer vouchers. **Confirm the rest of the list with the owner before naming any of it.**
 
 ### 5.4 Case study `/case-studies/faremakers`
 
@@ -325,7 +360,7 @@ One form handles both demo requests and early-access signups. The `interest` fie
 
 ### 7.2 Server
 
-- **Route:** add a new `app/api/demo/route.ts` and `lib/demo.ts` (schema plus email body). Copy the patterns from `app/api/quote/route.ts`: same-origin check, size limit, zod validation, honeypot, Resend with an `Idempotency-Key`, and a timeout.
+- **Route:** add a new `app/api/demo/route.ts` and `lib/demo.ts` (schema plus email body). Copy the patterns from `app/api/quote/route.ts`: same-origin check, size limit, zod validation, honeypot, and `mailer.send` from `lib/mailer.ts` (Zoho SMTP) with a request-ID Message-ID.
 - **Rate limiting:** add durable shared limits (Upstash; see `docs/architecture.md` Phase 3), plus Turnstile verification. Apply both to **`/api/quote` as well** (T4).
 - **Recipient:** use the same address as the quote form. It must be consistent once T8 is done.
 - **Email subject:** `Demo request: <agencyType> — <agencyName>`, with `[EARLY ACCESS]` added when the chatbot is selected.
@@ -392,7 +427,12 @@ T1, T2, T3, T8, C1, C2.
 
 ### Phase 1: UK travel launch (MVP)
 
-**Blocked on:** Q1, Q2 and Q4.
+**Blocked on:**
+
+- Q4, for `/travel-chatbot`.
+- Q11, for the accounting claims on `/travel-crm`.
+
+Q1 and Q2 were answered on 13 December 2026, so `/travel-websites` and the feature lists in `content/products.ts` can start now.
 
 1. `content/products.ts` and `content/pricing.ts`, with zod schemas and placeholder prices
 2. The shared `ProductPage` component, then `/travel-crm`, `/travel-websites` and `/travel-chatbot`
@@ -410,7 +450,7 @@ T7 (analytics with consent) and the events in §10, plus `/data-protection`, the
 - **Segment pages:** `/for/uk-travel-agents` and `/for/umrah-agencies`.
 - **Blog posts targeting the UK keywords in §11:** one per fortnight, published through the existing admin.
 - **Comparison pages** (e.g. "Travel CRM alternatives for UK agencies"). They must be factual and dated, and cite the competitor's public sources.
-- **A free lead magnet:** a travel quotation or invoice template. It could be sold or given away through the digital-products store (Q9).
+- **Travel templates and a free lead magnet** (for example a travel quotation or invoice template), sold or given away through the shop: S5 and S7 in [§14](#14-digital-products-shop).
 
 ### Later: international expansion
 
@@ -439,14 +479,14 @@ The last three steps are tracked outside the site, in the sales sheet or CRM.
 
 Check the search volume of each term with a keyword tool before writing. Each term maps to a page.
 
-| Term (to validate)                                     | Target page                    |
-| ------------------------------------------------------ | ------------------------------ |
-| travel agency CRM UK / CRM for travel agents           | `/travel-crm`                  |
-| travel agent website design UK                         | `/travel-websites`             |
-| Umrah travel agency software / Umrah CRM               | `/for/umrah-agencies`          |
-| homeworking travel agent software                      | `/for/uk-travel-agents`        |
-| WhatsApp chatbot for travel agency                     | `/travel-chatbot`              |
-| how to manage travel enquiries / travel quote template | blog posts and the lead magnet |
+| Term (to validate)                                     | Target page                                      |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| travel agency CRM UK / CRM for travel agents           | `/travel-crm`                                    |
+| travel agent website design UK                         | `/travel-websites`                               |
+| Umrah travel agency software / Umrah CRM               | `/for/umrah-agencies`                            |
+| homeworking travel agent software                      | `/for/uk-travel-agents`                          |
+| WhatsApp chatbot for travel agency                     | `/travel-chatbot`                                |
+| how to manage travel enquiries / travel quote template | blog posts and the shop's travel templates (§14) |
 
 ---
 
@@ -461,15 +501,54 @@ Check the search volume of each term with a keyword tool before writing. Each te
 
 ## 13. Open questions for the owner (blocking items marked ●)
 
-| #    | Question                                                                                                                   | Blocks                                   |
-| ---- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| ● Q1 | Which CRM features work **today**? Which are in development?                                                               | Phase 1 `/travel-crm`                    |
-| ● Q2 | What exactly is the Travel Website product? (Template or custom, booking engine or enquiry forms, CRM connection, hosting) | Phase 1 `/travel-websites`               |
-| Q3   | Where is CRM data hosted (UK, EU or elsewhere)? Which subprocessors are used? Is a DPA available?                          | `/data-protection`                       |
-| ● Q4 | Chatbot: which channel comes first? Rough target date? What are the founding-agency terms?                                 | Phase 1 `/travel-chatbot`                |
-| Q5   | Prices for each plan in §6.2, VAT registration, contract length and cancellation terms                                     | `/pricing` (placeholders until answered) |
-| Q6   | Faremakers results, the testimonial author's name, and logo permission for each client                                     | C1, C4                                   |
-| Q7   | Do you use a scheduling tool (Calendly or similar)?                                                                        | §7.3                                     |
-| Q8   | Should demo and early-access requests be stored in the database, or only emailed?                                          | §7.2                                     |
-| Q9   | Where is the digital-products store? Should the site link to it?                                                           | Phase 3                                  |
-| Q10  | ✅ Answered: `support@` everywhere.                                                                                        | T8                                       |
+| #     | Question                                                                                                                                                                                                               | Blocks                                        |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Q1    | ✅ Answered 13 Dec 2026: the CRM feature lists in §5.2                                                                                                                                                                 | Phase 1 `/travel-crm`                         |
+| Q2    | ✅ Answered 13 Dec 2026: the website feature lists in §5.2. Hosting and maintenance terms moved to Q5                                                                                                                  | Phase 1 `/travel-websites`                    |
+| Q3    | Where is CRM data hosted (UK, EU or elsewhere)? Which subprocessors are used? Is a DPA available?                                                                                                                      | `/data-protection`                            |
+| ● Q4  | Chatbot: which channel comes first? Rough target date? What are the founding-agency terms?                                                                                                                             | Phase 1 `/travel-chatbot`                     |
+| Q5    | Prices for each plan in §6.2, VAT registration, contract length, cancellation terms, and website hosting and maintenance terms                                                                                         | `/pricing` (placeholders until answered)      |
+| Q6    | Faremakers results, the testimonial author's name, and logo permission for each client                                                                                                                                 | C1, C4                                        |
+| Q7    | Do you use a scheduling tool (Calendly or similar)?                                                                                                                                                                    | §7.3                                          |
+| Q8    | Should demo and early-access requests be stored in the database, or only emailed?                                                                                                                                      | §7.2                                          |
+| Q9    | ✅ Answered 13 Dec 2026: the store runs on Payhip at shop.aimdigitallimited.co.uk. The plan is in §14, and S6 links the two sites.                                                                                     | Phase 3                                       |
+| Q10   | ✅ Answered: `support@` everywhere.                                                                                                                                                                                    | T8                                            |
+| ● Q11 | The CRM ledger is PKR-only and set up for Pakistani tax. Should GBP and VAT be added before onboarding UK agencies, or should the CRM be sold in Pakistan first while the UK pages lead with leads, sales and reports? | Phase 1 `/travel-crm`, the first market in §1 |
+| Q12   | Which travel templates should the shop sell? Which are free lead magnets and which are paid, and at what prices?                                                                                                       | S5 in §14                                     |
+
+---
+
+## 14. Digital-products shop
+
+This section answers Q9. The shop is a separate site at **shop.aimdigitallimited.co.uk**, run on **Payhip** with a custom domain. It isn't in this repo. Most tickets below are done in the Payhip dashboard, Google Search Console or the domain's DNS. Only S6 changes this repo, and S7 uses its blog admin.
+
+### 14.1 Current state (checked 13 Dec 2026)
+
+- **Products.** The shop's sitemap lists 3 products: a vehicle bill of sale template, an editable business letterhead and an invoice template (Word and Excel). The sitemap has 7 URLs in all.
+- **What the custom domain gives us.** Readable product URLs (for example `/b/invoice-template-word-excel-editable`) and a `sitemap.xml` that Payhip regenerates every 24 hours.
+- **robots.txt** points to Payhip's own sitemap index (`payhip.com/sitemap/sitemap_index.xml`), not to the shop's sitemap.
+- **Possible crawl problem.** An automated, logged-out request for each shop page got a `307` redirect to a Payhip sign-in page (`payhip.com/global-identity`). We don't know yet what Googlebot receives (S1). If Google gets the same redirect, no shop page can rank.
+- **Payhip's SEO controls are limited.** Its help pages ([Optimize SEO](https://help.payhip.com/article/218-optimize-seo), [Blogs](https://help.payhip.com/article/148-blogs)) name only these: product titles and descriptions, the product URL, product image alt text, an SEO description for the "All Products" collection, a meta title for custom pages, and a blog with a custom URL and image alt text for each post. They don't mention structured data, Google Analytics, Search Console verification or a meta description for blog posts.
+
+### 14.2 Strategy
+
+1. **Don't compete on generic templates.** Microsoft, Canva, Xero, Zoho and large free-template sites dominate searches like "invoice template" and "letterhead template". Three products won't rank there.
+2. **Build a travel-agency range.** For example: a travel agency invoice template, a travel quotation template, an Umrah package quotation template, an itinerary template for travel agents and a booking form template. Fewer sites compete for these searches, and the buyers are the people we want for the CRM. This is the Phase 3 lead magnet.
+3. **Rank on the main site, sell on Payhip.** Write the search-targeted content as blog posts on aimdigitallimited.co.uk, where we control metadata, structured data and Open Graph images. Each post links to the Payhip product. Payhip's blog has no meta description field, so it's the weaker place to rank.
+4. **Turn template buyers into CRM leads.** Each travel template's description links to `/travel-crm`, for example "Outgrown the spreadsheet? See the Travel CRM".
+5. **The rules in §1 apply to the shop too.** No unconfirmed claims and no invented reviews.
+
+### 14.3 Tickets
+
+Work through these in order. S1 comes first: if Google can't crawl the shop, nothing else here changes its rankings. S1–S4 and S6 can start now, because they don't depend on Phase 1. S5 and S7 belong to Phase 3.
+
+| ID     | Task                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Where                                                    | Acceptance criteria                                                                                                                                               |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **S1** | In Google Search Console, verify a **Domain property** for `aimdigitallimited.co.uk` with a DNS TXT record. It covers the shop subdomain and the main site. Then run **URL Inspection** (live test) on a product page. If Googlebot also gets the redirect to the Payhip sign-in page, raise it with Payhip support. With a Domain property, the `GOOGLE_SITE_VERIFICATION` meta tag in T7 becomes optional.                                                                                                                                                | DNS, Search Console                                      | The Domain property is verified. The live test shows a product page as indexable, with the product content in the rendered HTML.                                  |
+| **S2** | Submit `https://shop.aimdigitallimited.co.uk/sitemap.xml` in Search Console, because the shop's robots.txt doesn't point to it.                                                                                                                                                                                                                                                                                                                                                                                                                             | Search Console                                           | Search Console reads the sitemap without errors and lists its URLs as discovered.                                                                                 |
+| **S3** | Fill in Payhip's SEO settings. (a) Put the search phrase in each product title. (b) Write a unique description for each product: what's included, file formats, which software opens it, who it's for, and a short FAQ. (c) Add alt text to every product image (the product's Advanced Options → cog icon). (d) Set an SEO description on the "All Products" collection (Advanced Options → "Edit collection page SEO description"); otherwise Payhip uses the "About me" text. (e) Set a meta title on each custom page (cog icon → Page Settings → SEO). | Payhip dashboard                                         | Every product has its own title, a description with no text copied from another product, and alt text on every image. The collection has its own SEO description. |
+| **S4** | Check the UK name for the vehicle bill of sale. UK buyers usually search "car sale receipt" or "private car sale agreement". In England and Wales, a "bill of sale" is also a loan secured on goods (logbook loans). Compare search volumes before renaming.                                                                                                                                                                                                                                                                                                | Payhip dashboard                                         | The product title and URL use the term with the higher UK search volume.                                                                                          |
+| **S5** | Publish the travel-agency templates from §14.2. The owner chooses which templates to make, which are free and which are paid (Q12). Each description links to `/travel-crm` once that page exists.                                                                                                                                                                                                                                                                                                                                                          | Payhip dashboard                                         | At least 3 travel templates are live, and each links to the CRM page.                                                                                             |
+| **S6** | Link the two sites. Add `shopUrl` to `site` in `config/site.ts` and a "Templates shop" link to the footer. In Payhip's store builder, add a header link back to aimdigitallimited.co.uk (Header → Navigation Links). **Main site built 13 Dec 2026:** the footer link opens in a new tab and keeps the referrer, so the shop's analytics can see visits from the main site. **Still to do:** the Payhip header link.                                                                                                                                        | `config/site.ts`, `components/layout/footer.tsx`, Payhip | The main site's footer links to the shop, and the shop's header links to the main site.                                                                           |
+| **S7** | Write a blog post on the main site for each travel template, targeting its search phrase (for example "travel quotation template"). Publish them through the existing admin, as part of the Phase 3 schedule.                                                                                                                                                                                                                                                                                                                                               | Blog admin                                               | Every travel template has a matching post that links to its Payhip page.                                                                                          |
+| **S8** | Optional. Ask buyers to review the product on Payhip, and consider Payhip's affiliate programme for links and sales. Later, list the templates on Etsy and pin them on Pinterest.                                                                                                                                                                                                                                                                                                                                                                           | Payhip, other channels                                   | The products show only reviews from real buyers.                                                                                                                  |

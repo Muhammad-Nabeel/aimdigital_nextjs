@@ -105,7 +105,6 @@
     position: relative;
     display: block;
     border-radius: 5px;
-    background: white;
     flex-shrink: 0;
   }
   .logo-image {

@@ -12,6 +12,15 @@ import { pageNumber } from "../lib/blog";
 import { readBlogFiles } from "../lib/blog-files";
 import { renderMarkdown } from "../lib/mdx";
 import { caseStudySchema } from "../lib/case-studies";
+import sharp from "sharp";
+import {
+  checkUploadedImage,
+  coverImageSchema,
+  mediaDisplayName,
+  mediaFileName,
+  mediaKeyPattern,
+} from "../lib/media";
+import { prepareCover, UploadError } from "../lib/media-storage";
 
 const post = (
   slug = "existing-post",
@@ -203,15 +212,25 @@ test("case study validation rejects unsafe links and unknown references", () => 
     draft: false,
   };
   assert.equal(caseStudySchema.safeParse(study).success, true);
-  for (const clientWebsite of [
+  assert.equal(
+    caseStudySchema.safeParse({ ...study, liveUrl: "https://easytrip.com.pk" })
+      .success,
+    true,
+  );
+  for (const unsafe of [
     "javascript:alert(1)",
     "data:text/html,hi",
     "ftp://example.com",
-  ])
+  ]) {
     assert.equal(
-      caseStudySchema.safeParse({ ...study, clientWebsite }).success,
+      caseStudySchema.safeParse({ ...study, clientWebsite: unsafe }).success,
       false,
     );
+    assert.equal(
+      caseStudySchema.safeParse({ ...study, liveUrl: unsafe }).success,
+      false,
+    );
+  }
   for (const change of [
     { services: ["unknown-service"] },
     { slug: "Bad Slug" },
@@ -222,4 +241,121 @@ test("case study validation rejects unsafe links and unknown references", () => 
       caseStudySchema.safeParse({ ...study, ...change }).success,
       false,
     );
+});
+test("cover images accept the library and uploaded covers only", () => {
+  const uploaded =
+    "https://media.example.com/covers/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc.webp";
+  const named =
+    "https://media.example.com/covers/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc/team-photo-1.webp";
+  for (const src of ["/brand/aim-digital.webp", uploaded, named])
+    assert.equal(coverImageSchema.safeParse(src).success, true, src);
+  for (const src of [
+    "javascript:alert(1)",
+    "http://media.example.com/covers/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc.webp",
+    "https://media.example.com/other/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc.webp",
+    "https://media.example.com/covers/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc.svg",
+    `${uploaded}?x=1`,
+    "/brand/../secret",
+    "/media/blog/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc",
+    named.replace("team-photo-1", "Team-Photo"),
+    named.replace("team-photo-1", "../secret"),
+    named.replace("team-photo-1", "a/b"),
+  ])
+    assert.equal(coverImageSchema.safeParse(src).success, false, src);
+
+  const previous = process.env.CLOUDFLARE_R2_PUBLIC_URL;
+  try {
+    process.env.CLOUDFLARE_R2_PUBLIC_URL = "https://media.example.com/";
+    assert.doesNotThrow(() => checkUploadedImage(uploaded));
+    assert.doesNotThrow(() => checkUploadedImage("/brand/aim-digital.webp"));
+    assert.throws(() =>
+      checkUploadedImage(uploaded.replace("media.example.com", "evil.example")),
+    );
+    delete process.env.CLOUDFLARE_R2_PUBLIC_URL;
+    assert.throws(() => checkUploadedImage(uploaded));
+  } finally {
+    if (previous === undefined) delete process.env.CLOUDFLARE_R2_PUBLIC_URL;
+    else process.env.CLOUDFLARE_R2_PUBLIC_URL = previous;
+  }
+});
+test("case study covers are optional but need a description", () => {
+  const study = {
+    title: "Travel website",
+    slug: "travel-website",
+    summary: "A booking-ready website.",
+    client: "EasyTrip",
+    industry: "Travel & tourism",
+    date: "2026-12-01",
+    results: [],
+    services: [],
+    draft: true,
+  };
+  const src = "/brand/aim-digital.webp";
+  assert.equal(caseStudySchema.safeParse(study).success, true);
+  assert.equal(
+    caseStudySchema.safeParse({ ...study, cover: { src, alt: "Homepage" } })
+      .success,
+    true,
+  );
+  assert.equal(
+    caseStudySchema.safeParse({ ...study, cover: { src, alt: " " } }).success,
+    false,
+  );
+});
+test("uploaded covers are resized, stripped of metadata and limited to photos", async () => {
+  const photo = await sharp({
+    create: { width: 2400, height: 1200, channels: 3, background: "#336699" },
+  })
+    .jpeg()
+    .withExif({ IFD0: { Copyright: "private note" } })
+    .toBuffer();
+  assert.ok((await sharp(photo).metadata()).exif);
+  const cover = await prepareCover(photo);
+  const output = await sharp(cover.data).metadata();
+  assert.equal(output.format, "webp");
+  assert.equal(output.exif, undefined);
+  assert.deepEqual([cover.width, cover.height], [1600, 800]);
+
+  const small = await sharp({
+    create: { width: 400, height: 300, channels: 4, background: "#ffffff" },
+  })
+    .png()
+    .toBuffer();
+  assert.equal((await prepareCover(small)).width, 400);
+
+  const svg = Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>',
+  );
+  const gif = await sharp({
+    create: { width: 10, height: 10, channels: 3, background: "#000000" },
+  })
+    .gif()
+    .toBuffer();
+  for (const input of [svg, gif, Buffer.from("not an image")])
+    await assert.rejects(prepareCover(input), UploadError);
+});
+test("media names are readable and only site keys can be managed", () => {
+  assert.equal(mediaFileName("Team Photo (1).JPG"), "team-photo-1");
+  assert.equal(mediaFileName("Café Menü.png"), "cafe-menu");
+  assert.equal(mediaFileName("../../etc/passwd"), "passwd");
+  assert.equal(mediaFileName("C:\\Users\\me\\Logo.PNG"), "logo");
+  assert.equal(mediaFileName("???.jpg"), "image");
+  assert.equal(mediaFileName(""), "image");
+  assert.equal(mediaFileName(`${"a".repeat(100)}.jpg`).length, 60);
+  const id = "0b6f5c3e-1d2a-4f7b-9c8d-123456789abc";
+  for (const key of [`covers/${id}.webp`, `covers/${id}/team-photo.webp`])
+    assert.equal(mediaKeyPattern.test(key), true, key);
+  for (const key of [
+    `other/${id}.webp`,
+    `covers/${id}/../x.webp`,
+    `covers/${id}/x.png`,
+    "covers/",
+    `/covers/${id}.webp`,
+  ])
+    assert.equal(mediaKeyPattern.test(key), false, key);
+  assert.equal(
+    mediaDisplayName(`covers/${id}/team-photo.webp`),
+    "team-photo.webp",
+  );
+  assert.equal(mediaDisplayName(`covers/${id}.webp`), `${id}.webp`);
 });

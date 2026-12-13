@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCaseStudy } from "@/lib/case-studies";
@@ -9,6 +10,7 @@ import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ClientLogo } from "@/components/cards";
 import { CTABanner } from "@/components/cta-banner";
+import { buttonVariants } from "@/components/ui/button";
 // Case studies are edited in /admin, so this route renders per request
 // (getCaseStudies() calls connection()); unknown slugs 404 in studyFrom.
 async function studyFrom(params: Promise<{ slug: string }>) {
@@ -31,6 +33,9 @@ export async function generateMetadata({
       title: study.title,
       description: study.summary,
       publishedTime: study.date,
+      ...(study.cover && {
+        images: [{ url: study.cover.src, alt: study.cover.alt }],
+      }),
     },
   };
 }
@@ -68,7 +73,7 @@ export default async function CaseStudyPage({
             <ClientLogo name={study.client} />
           </div>
           <p className="mt-4 text-sm font-semibold">{study.client}</p>
-          {website && (
+          {website && website !== study.liveUrl && (
             <a
               href={website}
               target="_blank"
@@ -79,8 +84,29 @@ export default async function CaseStudyPage({
               <span className="sr-only"> (opens in a new tab)</span> ↗
             </a>
           )}
+          {study.liveUrl && (
+            <a
+              href={study.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ className: "mt-4 w-full" })}
+            >
+              View live project
+              <span className="sr-only"> (opens in a new tab)</span> ↗
+            </a>
+          )}
         </div>
       </header>
+      {study.cover && (
+        <Image
+          src={study.cover.src}
+          alt={study.cover.alt}
+          width={1600}
+          height={900}
+          sizes="(max-width: 1024px) 100vw, 768px"
+          className="mt-10 w-full max-w-3xl rounded-2xl border border-border"
+        />
+      )}
       {study.results.length > 0 && (
         <section className="mt-10 max-w-3xl rounded-2xl bg-muted p-7">
           <h2 className="text-xl font-semibold">Key results</h2>

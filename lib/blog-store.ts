@@ -4,6 +4,7 @@ import { Prisma, type BlogPost } from "@/lib/generated/prisma/client";
 import { z } from "zod";
 import { blogSchema, type BlogFrontmatter } from "@/content/blog/schema";
 import { getDatabase } from "@/lib/db";
+import { checkUploadedImage } from "@/lib/media";
 import { renderMarkdown } from "@/lib/mdx";
 
 export type StoredPost = BlogFrontmatter & {
@@ -51,6 +52,7 @@ export async function savePost(input: unknown) {
   if (!post.draft && !post.content.trim()) throw new Error("Add article content before publishing.");
   if (!post.draft && post.sample) throw new Error("Clear the sample flag before publishing this article.");
   if (!post.draft && Date.parse(post.date) > Date.now()) throw new Error("Choose today or an earlier publication date.");
+  checkUploadedImage(post.coverImage);
   // Compile before saving: JSX, imports, scripts, duplicate H1s and inline images are rejected.
   await renderMarkdown(post.content);
   const db = getDatabase();

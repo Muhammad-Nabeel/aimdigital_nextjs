@@ -8,6 +8,7 @@ import {
   saveCaseStudyAction,
 } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
+import { CoverPicker } from "@/components/admin/cover-picker";
 import { lines, slugify } from "@/components/admin/post-editor";
 import type { CaseStudy } from "@/lib/case-studies";
 
@@ -43,7 +44,10 @@ export function CaseStudyEditor({
   const [clientWebsite, setClientWebsite] = useState(
     study?.clientWebsite ?? "",
   );
+  const [liveUrl, setLiveUrl] = useState(study?.liveUrl ?? "");
   const [industry, setIndustry] = useState(study?.industry ?? "");
+  const [coverSrc, setCoverSrc] = useState(study?.cover?.src);
+  const [coverAlt, setCoverAlt] = useState(study?.cover?.alt ?? "");
   const [date, setDate] = useState(
     study?.date ?? new Date().toISOString().slice(0, 10),
   );
@@ -65,7 +69,9 @@ export function CaseStudyEditor({
         summary,
         client,
         clientWebsite: clientWebsite.trim() || undefined,
+        liveUrl: liveUrl.trim() || undefined,
         industry,
+        cover: coverSrc ? { src: coverSrc, alt: coverAlt } : undefined,
         date,
         results: lines(results),
         testimonial: quote.trim() ? { quote, author } : undefined,
@@ -298,6 +304,20 @@ export function CaseStudyEditor({
             />
           </label>
           <label className={label}>
+            Live project link
+            <span className={hint}>
+              Optional. The finished site or app, shown as a “View live project”
+              button.
+            </span>
+            <input
+              className={control}
+              type="url"
+              value={liveUrl}
+              placeholder="https://"
+              onChange={(event) => setLiveUrl(event.target.value)}
+            />
+          </label>
+          <label className={label}>
             Industry
             <input
               className={control}
@@ -318,6 +338,29 @@ export function CaseStudyEditor({
               onChange={(event) => setDate(event.target.value)}
             />
           </label>
+        </div>
+        <div className="space-y-4 rounded-3xl border border-border bg-card p-5">
+          <p className={label}>
+            Cover image
+            <span className={hint}>
+              Optional. A screenshot of the finished work. Without one, cards
+              show the client&apos;s logo.
+            </span>
+          </p>
+          <CoverPicker value={coverSrc} onChange={setCoverSrc} optional />
+          {coverSrc && (
+            <label className={label}>
+              Image description
+              <span className={hint}>Alt text for screen readers.</span>
+              <input
+                className={control}
+                value={coverAlt}
+                required
+                maxLength={300}
+                onChange={(event) => setCoverAlt(event.target.value)}
+              />
+            </label>
+          )}
         </div>
         <fieldset className="space-y-2 rounded-3xl border border-border bg-card p-5">
           <legend className="sr-only">Related services</legend>

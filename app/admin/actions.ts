@@ -1,11 +1,15 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { checkCredentials, createSession, destroySession, requireAdmin, setupAdmin } from "@/lib/admin/auth";
 import { deletePost, findPostById, savePost } from "@/lib/blog-store";
 import { deleteCaseStudy, findCaseStudyById, saveCaseStudy } from "@/lib/case-studies";
+import { listMediaItems, mediaUsage } from "@/lib/admin/media";
+import { mediaKeyPattern } from "@/lib/media";
+import { deleteMedia, isStorageConfigured, mediaUrl } from "@/lib/media-storage";
+import { saveSiteSettings, siteSettingsTag } from "@/lib/site-settings";
 
 export type AuthState = { error: string };
 const credentials = z.object({ email: z.email().max(254).transform((value) => value.toLowerCase()), password: z.string().min(1).max(256) });
@@ -106,5 +110,51 @@ export async function deleteCaseStudyAction(input: unknown) {
     return { success: true };
   } catch {
     return { error: "The case study changed or could not be deleted. Refresh the list and try again." };
+  }
+}
+
+// The logo is on every page: expire the cached settings and re-render every route.
+export async function saveSettingsAction(input: unknown) {
+  await requireAdmin();
+  try {
+    await saveSiteSettings(input);
+    updateTag(siteSettingsTag);
+    revalidatePath("/", "layout");
+    return { success: true };
+  } catch (error) {
+    return saveError(error, "The settings could not be saved. Please try again.");
+  }
+}
+
+const storageMissing ="Media storage isn't set up yet. Add the CLOUDFLARE_R2_* settings, then restart the site.";
+
+// For the cover picker's media library dialog.
+export async function listMediaAction() {
+  await requireAdmin();
+  if (!isStorageConfigured()) return { error: storageMissing };
+  try {
+    return { items: await listMediaItems() };
+  } catch (error) {
+    console.error("Listing media failed", error);
+    return { error: "The media library couldn't be loaded. Try again in a moment." };
+  }
+}
+
+// Files used as a cover or as the logo are kept, so deleting can't leave a page without its image.
+export async function deleteMediaAction(key: unknown) {
+  await requireAdmin();
+  if (!isStorageConfigured()) return { error: storageMissing };
+  const parsed = z.string().regex(mediaKeyPattern).safeParse(key);
+  if (!parsed.success) return { error: "This file can't be deleted from here." };
+  try {
+    const usedBy = (await mediaUsage()).get(mediaUrl(parsed.data)) ?? [];
+    if (usedBy.length)
+      return { error: `Still used by ${usedBy.map((use) => `“${use.title}”`).join(", ")}. Choose a different image there first.` };
+    await deleteMedia(parsed.data);
+    revalidatePath("/admin/media");
+    return { success: true };
+  } catch (error) {
+    console.error("Deleting media failed", error);
+    return { error: "The file couldn't be deleted. Try again in a moment." };
   }
 }

@@ -9,6 +9,7 @@ import {
 } from "@/lib/generated/prisma/client";
 import { services } from "@/content/services";
 import { getDatabase } from "@/lib/db";
+import { checkUploadedImage, coverImageSchema } from "@/lib/media";
 import { renderMarkdown } from "@/lib/mdx";
 
 export const caseStudySchema = z.object({
@@ -23,7 +24,17 @@ export const caseStudySchema = z.object({
   clientWebsite: z
     .url({ protocol: /^https?$/, hostname: z.regexes.domain })
     .optional(),
+  // The finished work itself (live site or app), shown as a button on the page.
+  liveUrl: z
+    .url({ protocol: /^https?$/, hostname: z.regexes.domain })
+    .optional(),
   industry: z.string().trim().min(1).max(80),
+  cover: z
+    .object({
+      src: coverImageSchema,
+      alt: z.string().trim().min(1, "Describe the cover image").max(300),
+    })
+    .optional(),
   date: z.iso.date(),
   results: z.array(z.string().trim().min(1).max(300)).max(8),
   testimonial: z
@@ -87,6 +98,7 @@ export async function saveCaseStudy(input: unknown) {
     throw new Error("Add the case study content before publishing.");
   if (!fields.draft && Date.parse(fields.date) > Date.now())
     throw new Error("Choose today or an earlier publication date.");
+  checkUploadedImage(fields.cover?.src);
   // Compile before saving: JSX, imports, scripts, H1s and inline images are rejected.
   await renderMarkdown(content);
   const db = getDatabase();

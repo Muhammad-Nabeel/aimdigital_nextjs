@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { POST } from "../app/api/quote/route";
+import { mailer, type Mail, type MailSettings } from "../lib/mailer";
 import { quoteServices } from "../lib/quote";
 
 const valid = {
@@ -21,38 +22,46 @@ const request = (body: unknown = valid, origin = "https://example.com") =>
     headers: { origin, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+const smtpKeys = [
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "SMTP_USER",
+  "SMTP_PASSWORD",
+  "CONTACT_FROM_EMAIL",
+] as const;
 
 test("quote submissions validate requests and only confirm accepted email", async () => {
-  const oldKey = process.env.RESEND_API_KEY;
-  const oldFrom = process.env.CONTACT_FROM_EMAIL;
-  const originalFetch = globalThis.fetch;
+  const oldEnv = smtpKeys.map((key) => process.env[key]);
+  const originalSend = mailer.send;
   let sent = 0;
-  let providerStatus = 200;
-  let providerBody: unknown = { id: "email-id" };
-  globalThis.fetch = async (url, options) => {
+  let accepted = true;
+  let lastSettings: MailSettings | undefined;
+  mailer.send = async (settings: MailSettings, mail: Mail) => {
     sent++;
-    assert.equal(url, "https://api.resend.com/emails");
-    const payload = JSON.parse(options?.body as string);
-    assert.deepEqual(payload.to, ["support@aimdigitallimited.co.uk"]);
-    assert.equal(payload.reply_to, valid.email);
-    assert.equal(payload.from, "quotes@example.com");
-    assert.ok(payload.text.includes(valid.details));
-    assert.ok(payload.text.includes(valid.budget));
-    assert.ok(payload.text.includes(valid.timeline));
-    assert.ok(payload.text.includes(valid.company));
+    lastSettings = settings;
+    assert.equal(mail.to, "support@aimdigitallimited.co.uk");
+    assert.equal(mail.replyTo, valid.email);
     assert.equal(
-      new Headers(options?.headers).get("Idempotency-Key"),
-      `quote/${valid.requestId}`,
+      mail.subject,
+      `Quote request: ${valid.service} — ${valid.name}`,
     );
-    return Response.json(providerBody, { status: providerStatus });
+    assert.ok(mail.text.includes(valid.details));
+    assert.ok(mail.text.includes(valid.budget));
+    assert.ok(mail.text.includes(valid.timeline));
+    assert.ok(mail.text.includes(valid.company));
+    assert.equal(
+      mail.messageId,
+      `<quote-${valid.requestId}@aimdigitallimited.co.uk>`,
+    );
+    return accepted;
   };
   try {
-    delete process.env.RESEND_API_KEY;
-    delete process.env.CONTACT_FROM_EMAIL;
+    for (const key of smtpKeys) delete process.env[key];
+    assert.equal((await POST(request())).status, 503);
+    process.env.SMTP_USER = "support@aimdigitallimited.co.uk";
     assert.equal((await POST(request())).status, 503);
     assert.equal(sent, 0);
-    process.env.RESEND_API_KEY = "test-key";
-    process.env.CONTACT_FROM_EMAIL = "quotes@example.com";
+    process.env.SMTP_PASSWORD = "app-password";
     assert.equal(
       (await POST(request(valid, "https://other.example"))).status,
       403,
@@ -74,24 +83,34 @@ test("quote submissions validate requests and only confirm accepted email", asyn
       413,
     );
     assert.equal(sent, 0);
-    const accepted = await POST(request());
-    assert.equal(accepted.status, 200);
-    assert.deepEqual(await accepted.json(), { success: true });
-    providerStatus = 422;
-    providerBody = { message: "Provider failure" };
+    const ok = await POST(request());
+    assert.equal(ok.status, 200);
+    assert.deepEqual(await ok.json(), { success: true });
+    assert.deepEqual(lastSettings, {
+      host: "smtppro.zoho.com",
+      port: 465,
+      user: "support@aimdigitallimited.co.uk",
+      pass: "app-password",
+      from: "support@aimdigitallimited.co.uk",
+    });
+    process.env.SMTP_HOST = "smtp.zoho.com";
+    process.env.SMTP_PORT = "587";
+    process.env.CONTACT_FROM_EMAIL = "hello@aimdigitallimited.co.uk";
+    assert.equal((await POST(request())).status, 200);
+    assert.equal(lastSettings?.host, "smtp.zoho.com");
+    assert.equal(lastSettings?.port, 587);
+    assert.equal(lastSettings?.from, "hello@aimdigitallimited.co.uk");
+    accepted = false;
     assert.equal((await POST(request())).status, 503);
-    providerStatus = 200;
-    providerBody = {};
-    assert.equal((await POST(request())).status, 503);
-    globalThis.fetch = async () => {
+    mailer.send = async () => {
       throw new Error("Connection failed");
     };
     assert.equal((await POST(request())).status, 503);
   } finally {
-    globalThis.fetch = originalFetch;
-    if (oldKey === undefined) delete process.env.RESEND_API_KEY;
-    else process.env.RESEND_API_KEY = oldKey;
-    if (oldFrom === undefined) delete process.env.CONTACT_FROM_EMAIL;
-    else process.env.CONTACT_FROM_EMAIL = oldFrom;
+    mailer.send = originalSend;
+    smtpKeys.forEach((key, index) => {
+      if (oldEnv[index] === undefined) delete process.env[key];
+      else process.env[key] = oldEnv[index];
+    });
   }
 });

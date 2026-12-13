@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { services } from "@/content/services";
+import { coverImageSchema } from "@/lib/media";
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const date = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
 export const authors = {
@@ -25,12 +26,7 @@ export const blogSchema = z
       ),
     category: z.string().trim().min(1).max(80).refine((value) => Boolean(taxonomySlug(value)), "Use a category containing letters or numbers"),
     tags: z.array(z.string().trim().min(1).max(80).refine((value) => Boolean(taxonomySlug(value)), "Use tags containing letters or numbers")).max(20),
-    coverImage: z
-      .string()
-      .regex(
-        /^\/(?:brand\/[a-zA-Z0-9._-]+|media\/blog\/[a-f0-9-]{36})$/,
-        "Choose a library image or upload a blog cover",
-      ),
+    coverImage: coverImageSchema,
     coverAlt: z.string().trim().min(1).max(300),
     faq: z.array(
       z.object({ question: z.string().min(1), answer: z.string().min(1) }),

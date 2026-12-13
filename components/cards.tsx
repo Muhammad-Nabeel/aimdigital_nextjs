@@ -152,11 +152,22 @@ export function CaseStudyCard({ study }: { study: CaseStudy }) {
   const href = `/case-studies/${study.slug}`;
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="bg-muted/50 p-6">
-        <div className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5">
-          <ClientLogo name={study.client} />
+      {study.cover ? (
+        <Image
+          src={study.cover.src}
+          alt={study.cover.alt}
+          width={800}
+          height={450}
+          sizes="(max-width: 768px) 100vw, 33vw"
+          className="aspect-video w-full object-cover"
+        />
+      ) : (
+        <div className="bg-muted/50 p-6">
+          <div className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5">
+            <ClientLogo name={study.client} />
+          </div>
         </div>
-      </div>
+      )}
       <div className="flex flex-1 flex-col p-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-primary">
           {study.industry}
