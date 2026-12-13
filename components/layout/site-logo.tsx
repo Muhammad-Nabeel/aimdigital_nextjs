@@ -11,7 +11,7 @@ type Props = {
 
 // The header and footer logo in a fixed .logo-window box. Without a chosen logo, the built-in
 // logo is shown on white: that file has wide margins, so .logo-image crops it to the box. A
-// chosen logo is fitted inside the box on a transparent background.
+// chosen logo fills the box on a transparent background, with padding only on a white box.
 export function SiteLogo({ logo, logoDark, preload = false, theme }: Props) {
   if (!logo)
     return (
@@ -22,7 +22,7 @@ export function SiteLogo({ logo, logoDark, preload = false, theme }: Props) {
           width={1559}
           height={520}
           preload={preload}
-          sizes="400px"
+          sizes="420px"
           className="logo-image"
         />
       </span>
@@ -33,15 +33,17 @@ export function SiteLogo({ logo, logoDark, preload = false, theme }: Props) {
       alt="AIM Digital"
       fill
       preload={preload}
-      sizes="174px"
-      className={`object-contain p-1 ${className}`}
+      sizes="240px"
+      className={`object-contain ${className}`}
     />
   );
   if (!logoDark) {
     // Keep a white box in the dark theme so dark lettering stays readable.
     const box =
       theme === "dark" ? "bg-white" : theme === "light" ? "" : "dark:bg-white";
-    return <span className={`logo-window ${box}`}>{image(logo)}</span>;
+    const padding =
+      theme === "dark" ? "p-1" : theme === "light" ? "" : "dark:p-1";
+    return <span className={`logo-window ${box}`}>{image(logo, padding)}</span>;
   }
   return (
     <span className="logo-window">
