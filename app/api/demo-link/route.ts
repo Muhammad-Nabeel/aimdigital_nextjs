@@ -1,3 +1,4 @@
+import { withinFormLimit } from "@/lib/form-limit";
 import { mailer, mailSettings } from "@/lib/mailer";
 import {
   demoChoices,
@@ -50,6 +51,14 @@ export async function POST(request: Request) {
     return Response.json(
       { error: "We couldn’t accept this request. Please email us directly." },
       { status: 400 },
+    );
+  }
+  if (!(await withinFormLimit("demo-link", request))) {
+    return Response.json(
+      {
+        error: `You’ve sent several requests in the last hour. Please try again later or email ${demoLinkEmail} directly.`,
+      },
+      { status: 429 },
     );
   }
   const settings = await mailSettings();

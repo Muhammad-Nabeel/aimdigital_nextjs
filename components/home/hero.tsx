@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { ArrowUpRight, Check, Sparkles } from "lucide-react";
 import { Container } from "@/components/section";
 import { Button } from "@/components/ui/button";
-import { site, standardHourlyRate } from "@/config/site";
+import { site } from "@/config/site";
 import { TrustpilotReviews } from "@/components/home/trustpilot-reviews";
 export function Hero() {
   return (
@@ -9,28 +10,26 @@ export function Hero() {
       <Container className="relative grid items-center gap-14 py-20 lg:grid-cols-[1.15fr_1fr] lg:py-28">
         <div>
           <p className="eyebrow flex items-center gap-2">
-            <span className="size-2 rounded-full bg-primary" /> Your next
-            chapter, built digitally
+            <span className="size-2 rounded-full bg-primary" /> Software for
+            travel agencies
           </p>
           <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[1.06] tracking-[-0.055em] sm:text-6xl xl:text-7xl">
-            Big ambitions.
+            Travel software
             <br />
-            Smart solutions.
+            that fits how
             <br />
-            <span className="text-primary">Built for growth.</span>
+            <span className="text-primary">your agency works.</span>
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            AIM Digital brings AI-powered software, e-commerce and digital
-            marketing together to help your business grow online. From your
-            first website to a more connected digital operation, we shape
-            practical, scalable solutions around your goals, your customers and
-            the next step you want to take.
+            A custom travel CRM and agency booking websites for UK travel
+            businesses, set up around your workflows by a UK team. WhatsApp and
+            social chatbot in early access.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild>
-              <a href={site.quoteUrl}>
-                Request a quote <ArrowUpRight className="size-4" />
-              </a>
+              <Link href="/products">
+                See our products <ArrowUpRight className="size-4" />
+              </Link>
             </Button>
             <Button asChild variant="outline">
               <a href={site.bookingUrl}>
@@ -44,7 +43,7 @@ export function Hero() {
           <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
             <Check className="size-4 shrink-0 text-primary" />
             <span>
-              UK registered · Typically {standardHourlyRate} · Clear deadlines.
+              UK registered · Customised to your agency · Clear deadlines.
             </span>
           </p>
           <TrustpilotReviews />

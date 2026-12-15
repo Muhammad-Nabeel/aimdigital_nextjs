@@ -21,9 +21,9 @@ export async function Footer() {
                 <SiteLogo logo={logo} logoDark={logoDark} />
               </Link>
               <p className="mt-4 max-w-sm leading-relaxed text-muted-foreground">
-                Software, commerce and marketing.
+                Travel software that fits how your agency works.
                 <br />
-                Built around your next stage of growth.
+                Plus websites, software and marketing for any business.
               </p>
               <div className="mt-5 flex flex-wrap gap-5 text-sm">
                 <a

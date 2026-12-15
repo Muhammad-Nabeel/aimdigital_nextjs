@@ -1,3 +1,4 @@
+import { withinFormLimit } from "@/lib/form-limit";
 import { mailer, mailSettings } from "@/lib/mailer";
 import { quoteEmail, quoteMessage, quoteSchema } from "@/lib/quote";
 
@@ -50,6 +51,14 @@ export async function POST(request: Request) {
     return Response.json(
       { error: "We couldn’t accept this request. Please email us directly." },
       { status: 400 },
+    );
+  }
+  if (!(await withinFormLimit("quote", request))) {
+    return Response.json(
+      {
+        error: `You’ve sent several requests in the last hour. Please try again later or email ${quoteEmail} directly.`,
+      },
+      { status: 429 },
     );
   }
   const settings = await mailSettings();

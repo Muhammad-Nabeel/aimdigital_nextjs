@@ -10,6 +10,10 @@ import {
   type MailSettings,
 } from "../lib/mailer";
 import { mailSettingsInputSchema } from "../lib/mail-settings";
+import { formLimit } from "../lib/form-limit";
+
+// No database in tests: every request is within the limit unless a test says otherwise.
+formLimit.take = async () => true;
 
 const valid = {
   email: "agent@example.com",
@@ -83,6 +87,41 @@ test("demo link requests go to our team only, never to the visitor", async () =>
       if (oldEnv[index] === undefined) delete process.env[key];
       else process.env[key] = oldEnv[index];
     });
+  }
+});
+
+test("demo link requests over the hourly limit get a 429 and send nothing", async () => {
+  const originalTake = formLimit.take;
+  const originalSend = mailer.send;
+  const buckets: string[] = [];
+  let sent = 0;
+  formLimit.take = async (bucket) => {
+    buckets.push(bucket);
+    return false;
+  };
+  mailer.send = async () => {
+    sent++;
+    return true;
+  };
+  try {
+    const response = await POST(
+      new Request("https://example.com/api/demo-link", {
+        method: "POST",
+        headers: {
+          origin: "https://example.com",
+          "x-forwarded-for": "198.51.100.9, 10.0.0.1",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(valid),
+      }),
+    );
+    assert.equal(response.status, 429);
+    assert.equal(sent, 0);
+    // Counted separately from the quote form, by the visitor's own address.
+    assert.deepEqual(buckets, ["form:demo-link:198.51.100.9"]);
+  } finally {
+    formLimit.take = originalTake;
+    mailer.send = originalSend;
   }
 });
 

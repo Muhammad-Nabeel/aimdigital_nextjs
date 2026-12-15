@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { POST } from "../app/api/quote/route";
 import { mailer, type Mail, type MailSettings } from "../lib/mailer";
 import { quoteServices } from "../lib/quote";
+import { formLimit } from "../lib/form-limit";
+
+// No database in tests: every request is within the limit unless a test says otherwise.
+formLimit.take = async () => true;
 
 const valid = {
   name: "Test Client",
@@ -94,5 +98,55 @@ test("quote submissions validate requests and only confirm accepted email", asyn
       if (oldEnv[index] === undefined) delete process.env[key];
       else process.env[key] = oldEnv[index];
     });
+  }
+});
+
+test("quote submissions over the hourly limit get a 429 and send nothing", async () => {
+  const originalTake = formLimit.take;
+  const originalSend = mailer.send;
+  const oldKey = process.env.RESEND_API_KEY;
+  const buckets: string[] = [];
+  let sent = 0;
+  formLimit.take = async (bucket, limit, windowMs) => {
+    buckets.push(bucket);
+    assert.equal(limit, 5);
+    assert.equal(windowMs, 60 * 60 * 1000);
+    return false;
+  };
+  mailer.send = async () => {
+    sent++;
+    return true;
+  };
+  const fromVisitor = () =>
+    new Request("https://example.com/api/quote", {
+      method: "POST",
+      headers: {
+        origin: "https://example.com",
+        "x-real-ip": "203.0.113.7",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(valid),
+    });
+  try {
+    process.env.RESEND_API_KEY = "re_test_key_123456";
+    const limited = await POST(fromVisitor());
+    assert.equal(limited.status, 429);
+    assert.match(
+      (await limited.json()).error,
+      /support@aimdigitallimited\.co\.uk/,
+    );
+    assert.equal(sent, 0);
+    assert.deepEqual(buckets, ["form:quote:203.0.113.7"]);
+    // If the limit can't be checked, the enquiry still goes through.
+    formLimit.take = async () => {
+      throw new Error("Database unavailable");
+    };
+    assert.equal((await POST(fromVisitor())).status, 200);
+    assert.equal(sent, 1);
+  } finally {
+    formLimit.take = originalTake;
+    mailer.send = originalSend;
+    if (oldKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = oldKey;
   }
 });
