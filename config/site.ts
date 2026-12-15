@@ -21,6 +21,7 @@ const siteSchema = z.object({
     country: z.string(),
   }),
   socials: z.object({ facebook: z.url(), linkedin: z.url(), clutch: z.url() }),
+  shopUrl: z.url(),
   // Internal path or an external booking tool URL.
   bookingUrl: z.union([z.url(), z.string().regex(/^\/[a-z0-9/-]*$/)]),
   quoteUrl: z.string(),
@@ -59,7 +60,7 @@ export const site = siteSchema.parse({
   name: "AIM DIGITAL UK LTD",
   shortName: "AIM Digital",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://aimdigitallimited.co.uk",
-  email: "info@aimdigitallimited.co.uk",
+  email: "support@aimdigitallimited.co.uk",
   phone: "+44 7933 837137",
   whatsapp: "https://wa.me/447933837137",
   companyNumber: "15780709",
@@ -76,6 +77,8 @@ export const site = siteSchema.parse({
     linkedin: "https://www.linkedin.com/company/aim-digital-uk-limited",
     clutch: "https://clutch.co/profile/aim-digital-uk",
   },
+  // Digital-products shop on Payhip (roadmap §14, S6). Supplied by the owner on 13 December 2026.
+  shopUrl: "https://shop.aimdigitallimited.co.uk",
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "/contact",
   quoteUrl: "/quote",
   locale: "en-GB",
@@ -102,7 +105,12 @@ export const site = siteSchema.parse({
 });
 export const standardHourlyRate = `${new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 2 }).format(site.pricing.hourlyRateGBP)}/hour`;
 export const addressLine = Object.values(site.address).join(", ");
+// "Join early access" (chatbot) and "Ask us for prices" on the product pages.
+// The CRM and website pages use the demo link form instead. Point this at
+// "/demo" when the demo form ships (roadmap §7).
+export const demoUrl = site.bookingUrl;
 export const navigation = [
+  { label: "Products", href: "/products" },
   { label: "Services", href: "/services" },
   { label: "Our work", href: "/work" },
   { label: "Our approach", href: "/#process" },

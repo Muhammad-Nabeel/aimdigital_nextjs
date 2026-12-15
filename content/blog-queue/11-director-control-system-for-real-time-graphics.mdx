@@ -1,0 +1,77 @@
+---
+{
+  "title": "What should you plan before building a control system for live broadcast graphics?",
+  "slug": "director-control-system-for-real-time-graphics",
+  "description": "A director control system lets a live production team trigger on-screen graphics quickly and reliably. Here is what to plan before building one, drawing on our work for FastSports.tv.",
+  "date": "2026-12-25",
+  "author": "aim-digital",
+  "category": "Software projects",
+  "tags": ["case-study", "broadcast", "custom-software"],
+  "coverImage": "/brand/software-concept.svg",
+  "coverAlt": "Illustrative control panel for live graphics; not client data",
+  "faq":
+    [
+      {
+        "question": "Why build a custom control system instead of using the graphics software directly?",
+        "answer": "Graphics platforms are powerful but general. A custom control screen can be built around one production's workflow, so the director sees only the controls they need during a live show.",
+      },
+      {
+        "question": "How do you test software for a live broadcast?",
+        "answer": "Rehearse with realistic data before going live, test what happens when a connection drops, and agree a manual fallback the team can use if something fails.",
+      },
+    ],
+  "keyTakeaways":
+    [
+      "Live production leaves no time to fix mistakes, so reliability comes first.",
+      "Design the control screen around the director's workflow during a real show.",
+      "Plan for failure: test dropped connections and agree a manual fallback.",
+    ],
+  "relatedServices": ["ai-website-software-development"],
+  "draft": true,
+  "sample": false,
+}
+---
+
+Before building a control system for live broadcast graphics, plan around three things: the director's workflow during a real show, the reliability the system needs when there is no second take, and how it connects to the graphics platform. For FastSports.tv, we developed a director control system for real-time graphics control using Vizrt, and these questions shaped the work.
+
+## What problem does a director control system solve?
+
+In live sport, graphics such as scores, player names and statistics must appear at exactly the right moment. If the operator has to dig through a general-purpose interface to find the right template and fill in the data, graphics arrive late or with mistakes, and viewers notice.
+
+A director control system puts the right controls in front of the right person at the right time. The director or operator triggers the graphic and the graphics engine renders it on air.
+
+## What did we build for FastSports.tv?
+
+For [FastSports.tv](https://fastsports.tv), we developed a director control system for real-time graphics control, integrated with Vizrt, a widely used broadcast graphics platform. You can see this project with our other work on [our work page](/work).
+
+## What should you plan before building one?
+
+### The workflow during a live show
+
+Sit with the people who will use the system and walk through a real production. Which graphics are used most? Which ones are time-critical? Who decides when a graphic goes on air, and who types in the data? The control screen should follow that workflow, with the most frequent actions easiest to reach.
+
+### Reliability under pressure
+
+Live broadcasting leaves no room for a slow screen or a crash. Plan for:
+
+- Fast response when a control is pressed.
+- Clear feedback, so the operator knows whether a graphic is on air.
+- Safe handling of mistakes, such as taking a graphic off air quickly.
+
+### The connection to the graphics platform
+
+The control system has to communicate with the graphics engine reliably. Agree early which graphics templates exist, what data each one needs and how the control system will send it. Changes to templates later may also need changes to the control system.
+
+### Failure plans
+
+Ask what happens if the network drops or the control system stops responding mid-show. Test those situations in rehearsal, and agree a manual fallback the team can switch to.
+
+## How do you test it?
+
+Run full rehearsals with realistic data before the first live use. Include the awkward cases, such as long names, late changes and rapid sequences of graphics. Fix what the rehearsals reveal, then rehearse again.
+
+## Does this approach apply beyond broadcasting?
+
+Yes. Any software used under time pressure, from a dispatch screen to a point-of-sale system, benefits from the same approach: design for the real workflow, prioritise reliability and plan for failure.
+
+If you need custom software built around how your team works, see our [AI-powered website and software development service](/services/ai-website-software-development).

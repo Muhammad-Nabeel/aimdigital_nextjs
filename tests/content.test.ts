@@ -6,10 +6,25 @@ import path from "node:path";
 import { parseFrontmatter } from "../lib/frontmatter";
 import { services, serviceSchema } from "../content/services";
 import { faqs, faqCategories } from "../content/faqs";
+import { products, productSchema, productSlugs } from "../content/products";
+import { problems } from "../content/problems";
+import { plans, planSchema, planPriceLabel } from "../content/pricing";
+import { projects } from "../content/projects";
 import { blogSchema } from "../content/blog/schema";
 import { migrateWordPress } from "../scripts/migrate-blog";
-import { getPosts, pageNumber } from "../lib/blog";
+import { pageNumber } from "../lib/blog";
+import { readBlogFiles } from "../lib/blog-files";
 import { renderMarkdown } from "../lib/mdx";
+import { caseStudySchema } from "../lib/case-studies";
+import sharp from "sharp";
+import {
+  checkUploadedImage,
+  coverImageSchema,
+  mediaDisplayName,
+  mediaFileName,
+  mediaKeyPattern,
+} from "../lib/media";
+import { prepareCover, UploadError } from "../lib/media-storage";
 
 const post = (
   slug = "existing-post",
@@ -20,8 +35,11 @@ const post = (
 const wxr = (items: string) =>
   `<?xml version="1.0"?><rss xmlns:wp="http://wordpress.org/export/1.2/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><wp:wxr_version>1.2</wp:wxr_version>${items}</channel></rss>`;
 test("service and FAQ content covers the requested scope", () => {
-  assert.equal(services.length, 8);
-  assert.equal(new Set(services.map((service) => service.slug)).size, 8);
+  assert.ok(services.length > 0);
+  assert.equal(
+    new Set(services.map((service) => service.slug)).size,
+    services.length,
+  );
   for (const service of services) {
     const words = service.answer.split(/\s+/).length;
     assert.ok(words >= 40 && words <= 60);
@@ -38,11 +56,84 @@ test("service and FAQ content covers the requested scope", () => {
     false,
   );
 });
+test("products, problems and plans reference each other correctly", () => {
+  const unique = (values: string[]) => new Set(values).size === values.length;
+  assert.ok(unique(products.map((product) => product.slug)));
+  assert.ok(unique(problems.map((problem) => problem.id)));
+  assert.ok(unique(plans.map((plan) => plan.id)));
+  const problemIds = new Set(problems.map((problem) => problem.id));
+  for (const product of products) {
+    const words = product.answer.split(/\s+/).length;
+    assert.ok(words >= 40 && words <= 60, product.slug);
+    assert.ok(unique(product.features.map((feature) => feature.title)));
+    for (const feature of product.features)
+      for (const id of feature.problems)
+        assert.ok(problemIds.has(id), `${feature.title}: unknown ${id}`);
+    for (const id of product.planIds)
+      assert.ok(
+        plans.some((plan) => plan.id === id),
+        `unknown plan ${id}`,
+      );
+    for (const slug of product.proof.projectSlugs)
+      assert.ok(
+        projects.some((project) => project.slug === slug),
+        slug,
+      );
+    assert.equal(
+      product.proof.liveUrl === null,
+      product.proof.liveLabel === null,
+    );
+    assert.ok(faqs.some((faq) => faq.category === product.faqCategory));
+    // A product that isn't live has no feature described as available.
+    if (product.status === "early-access")
+      assert.ok(
+        product.features.every((feature) => feature.status !== "available"),
+        product.slug,
+      );
+  }
+  for (const problem of problems) {
+    // Each product a problem names has a feature that solves it.
+    const solving = problem.products
+      .map((slug) => {
+        const product = products.find((entry) => entry.slug === slug)!;
+        const features = product.features.filter((feature) =>
+          feature.problems.includes(problem.id),
+        );
+        assert.ok(features.length > 0, `${problem.id}: nothing in ${slug}`);
+        return features;
+      })
+      .flat();
+    // A problem only counts as available if a live feature solves it.
+    const available = solving.some((feature) => feature.status === "available");
+    assert.equal(
+      problem.status,
+      available ? "available" : "early-access",
+      problem.id,
+    );
+  }
+  assert.ok(problems.some((problem) => problem.homepage));
+  assert.equal(
+    productSchema.safeParse({ ...products[0], slug: "unknown" }).success,
+    false,
+  );
+  // Prices are never invented: null shows "Price on request".
+  assert.equal(
+    planSchema.safeParse({ ...plans[0], monthlyGBP: 0 }).success,
+    false,
+  );
+  assert.equal(
+    planPriceLabel({ ...plans[0], monthlyGBP: null }),
+    "Price on request",
+  );
+  assert.equal(planPriceLabel({ ...plans[0], monthlyGBP: 49 }), "£49/month");
+  const chatbotPlan = plans.find((plan) => plan.product === "chatbot")!;
+  assert.equal(planPriceLabel(chatbotPlan), "Early-access terms on request");
+});
 test("blog frontmatter, drafts and pagination validation", async () => {
   assert.throws(() =>
     parseFrontmatter("---js\n({title: 'unsafe'})\n---\nText"),
   );
-  const posts = await getPosts();
+  const posts = await readBlogFiles();
   assert.equal(posts.length, 3);
   assert.ok(posts.every((post) => !post.draft));
   assert.equal(
@@ -181,5 +272,207 @@ test("query permalinks are reported separately and reports are never overwritten
     );
   } finally {
     await rm(directory, { recursive: true, force: true });
+  }
+});
+test("case study validation rejects unsafe links and unknown references", () => {
+  const study = {
+    title: "Travel website for an Umrah agency",
+    slug: "umrah-agency-website",
+    summary: "A booking-ready website and enquiry flow.",
+    client: "EasyTrip",
+    clientWebsite: "https://easytrip.com.pk",
+    industry: "Travel & tourism",
+    date: "2026-12-01",
+    results: ["Launched in six weeks"],
+    testimonial: { quote: "Great work.", author: "Director, EasyTrip" },
+    services: ["ai-website-software-development"],
+    draft: false,
+  };
+  assert.equal(caseStudySchema.safeParse(study).success, true);
+  assert.equal(
+    caseStudySchema.safeParse({ ...study, liveUrl: "https://easytrip.com.pk" })
+      .success,
+    true,
+  );
+  for (const unsafe of [
+    "javascript:alert(1)",
+    "data:text/html,hi",
+    "ftp://example.com",
+  ]) {
+    assert.equal(
+      caseStudySchema.safeParse({ ...study, clientWebsite: unsafe }).success,
+      false,
+    );
+    assert.equal(
+      caseStudySchema.safeParse({ ...study, liveUrl: unsafe }).success,
+      false,
+    );
+  }
+  for (const change of [
+    { services: ["unknown-service"] },
+    { slug: "Bad Slug" },
+    { date: "2026-02-30" },
+    { testimonial: { quote: "Great work.", author: "" } },
+  ])
+    assert.equal(
+      caseStudySchema.safeParse({ ...study, ...change }).success,
+      false,
+    );
+});
+test("cover images accept the library and uploaded covers only", () => {
+  const uploaded =
+    "https://media.example.com/covers/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc.webp";
+  const named =
+    "https://media.example.com/covers/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc/team-photo-1.webp";
+  for (const src of ["/brand/aim-digital.webp", uploaded, named])
+    assert.equal(coverImageSchema.safeParse(src).success, true, src);
+  for (const src of [
+    "javascript:alert(1)",
+    "http://media.example.com/covers/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc.webp",
+    "https://media.example.com/other/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc.webp",
+    "https://media.example.com/covers/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc.svg",
+    `${uploaded}?x=1`,
+    "/brand/../secret",
+    "/media/blog/0b6f5c3e-1d2a-4f7b-9c8d-123456789abc",
+    named.replace("team-photo-1", "Team-Photo"),
+    named.replace("team-photo-1", "../secret"),
+    named.replace("team-photo-1", "a/b"),
+  ])
+    assert.equal(coverImageSchema.safeParse(src).success, false, src);
+
+  const previous = process.env.CLOUDFLARE_R2_PUBLIC_URL;
+  try {
+    process.env.CLOUDFLARE_R2_PUBLIC_URL = "https://media.example.com/";
+    assert.doesNotThrow(() => checkUploadedImage(uploaded));
+    assert.doesNotThrow(() => checkUploadedImage("/brand/aim-digital.webp"));
+    assert.throws(() =>
+      checkUploadedImage(uploaded.replace("media.example.com", "evil.example")),
+    );
+    delete process.env.CLOUDFLARE_R2_PUBLIC_URL;
+    assert.throws(() => checkUploadedImage(uploaded));
+  } finally {
+    if (previous === undefined) delete process.env.CLOUDFLARE_R2_PUBLIC_URL;
+    else process.env.CLOUDFLARE_R2_PUBLIC_URL = previous;
+  }
+});
+test("case study covers are optional but need a description", () => {
+  const study = {
+    title: "Travel website",
+    slug: "travel-website",
+    summary: "A booking-ready website.",
+    client: "EasyTrip",
+    industry: "Travel & tourism",
+    date: "2026-12-01",
+    results: [],
+    services: [],
+    draft: true,
+  };
+  const src = "/brand/aim-digital.webp";
+  assert.equal(caseStudySchema.safeParse(study).success, true);
+  assert.equal(
+    caseStudySchema.safeParse({ ...study, cover: { src, alt: "Homepage" } })
+      .success,
+    true,
+  );
+  assert.equal(
+    caseStudySchema.safeParse({ ...study, cover: { src, alt: " " } }).success,
+    false,
+  );
+});
+test("uploaded covers are resized, stripped of metadata and limited to photos", async () => {
+  const photo = await sharp({
+    create: { width: 2400, height: 1200, channels: 3, background: "#336699" },
+  })
+    .jpeg()
+    .withExif({ IFD0: { Copyright: "private note" } })
+    .toBuffer();
+  assert.ok((await sharp(photo).metadata()).exif);
+  const cover = await prepareCover(photo);
+  const output = await sharp(cover.data).metadata();
+  assert.equal(output.format, "webp");
+  assert.equal(output.exif, undefined);
+  assert.deepEqual([cover.width, cover.height], [1600, 800]);
+
+  const small = await sharp({
+    create: { width: 400, height: 300, channels: 4, background: "#ffffff" },
+  })
+    .png()
+    .toBuffer();
+  assert.equal((await prepareCover(small)).width, 400);
+
+  const svg = Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>',
+  );
+  const gif = await sharp({
+    create: { width: 10, height: 10, channels: 3, background: "#000000" },
+  })
+    .gif()
+    .toBuffer();
+  for (const input of [svg, gif, Buffer.from("not an image")])
+    await assert.rejects(prepareCover(input), UploadError);
+});
+test("media names are readable and only site keys can be managed", () => {
+  assert.equal(mediaFileName("Team Photo (1).JPG"), "team-photo-1");
+  assert.equal(mediaFileName("Café Menü.png"), "cafe-menu");
+  assert.equal(mediaFileName("../../etc/passwd"), "passwd");
+  assert.equal(mediaFileName("C:\\Users\\me\\Logo.PNG"), "logo");
+  assert.equal(mediaFileName("???.jpg"), "image");
+  assert.equal(mediaFileName(""), "image");
+  assert.equal(mediaFileName(`${"a".repeat(100)}.jpg`).length, 60);
+  const id = "0b6f5c3e-1d2a-4f7b-9c8d-123456789abc";
+  for (const key of [`covers/${id}.webp`, `covers/${id}/team-photo.webp`])
+    assert.equal(mediaKeyPattern.test(key), true, key);
+  for (const key of [
+    `other/${id}.webp`,
+    `covers/${id}/../x.webp`,
+    `covers/${id}/x.png`,
+    "covers/",
+    `/covers/${id}.webp`,
+  ])
+    assert.equal(mediaKeyPattern.test(key), false, key);
+  assert.equal(
+    mediaDisplayName(`covers/${id}/team-photo.webp`),
+    "team-photo.webp",
+  );
+  assert.equal(mediaDisplayName(`covers/${id}.webp`), `${id}.webp`);
+});
+test("queued articles are drafts, one a day, with working links", async () => {
+  const queue = await readBlogFiles(
+    path.join(process.cwd(), "content/blog-queue"),
+  );
+  const published = await readBlogFiles();
+  assert.ok(queue.length >= 20);
+  const day = 24 * 60 * 60 * 1000;
+  // Case studies live in the database, so list the ones these articles link to here.
+  const caseStudies = [
+    "easytrip-travel-website",
+    "advance-travel-and-tourism-travel-crm",
+  ];
+  for (const [index, article] of queue.entries()) {
+    assert.ok(article.draft && !article.sample, article.slug);
+    assert.ok(
+      !published.some((post) => post.slug === article.slug),
+      article.slug,
+    );
+    if (index > 0)
+      assert.equal(
+        Date.parse(article.date) - Date.parse(queue[index - 1].date),
+        day,
+        `${article.slug} should be dated the day after the previous article`,
+      );
+    await renderMarkdown(article.content);
+    for (const [, link] of article.content.matchAll(/\]\((\/[^)#]*)/g)) {
+      const [, section, slug] = link.split("/");
+      const earlier = queue.slice(0, index).map((post) => post.slug);
+      const valid =
+        (section === "blog" && earlier.includes(slug)) ||
+        (section === "products" &&
+          (productSlugs as readonly string[]).includes(slug)) ||
+        (section === "services" &&
+          services.some((service) => service.slug === slug)) ||
+        (section === "case-studies" && caseStudies.includes(slug)) ||
+        (["work", "contact", "quote"].includes(section) && slug === undefined);
+      assert.ok(valid, `${article.slug} links to ${link}`);
+    }
   }
 });

@@ -12,13 +12,39 @@ export const clientSchema = z.object({
     padded: z.boolean().default(false),
   }),
 });
-// Client relationships confirmed by the owner on 14 October 2026.
-// Logo republication permission is tracked separately for each client.
+// Client relationships confirmed by the owner on 14 October 2026; EasyTrip,
+// Infinite Journey and JanSport added by the owner on 11 December 2026.
+// Logo permission confirmed by the owner on 11 December 2026 for every client
+// below except Samir & Aly, whose logo stays hidden until confirmed.
+// Order is the owner's display order.
 export const clients = z.array(clientSchema).parse(
   [
     {
+      name: "EasyTrip",
+      website: "https://easytrip.com.pk",
+      permissionConfirmed: true,
+      logo: {
+        src: "/clients/easytrip.webp",
+        alt: "EasyTrip logo",
+        width: 800,
+        height: 153,
+      },
+    },
+    {
+      name: "Infinite Journey",
+      website: "https://infinitejourney.com.pk",
+      permissionConfirmed: true,
+      logo: {
+        src: "/clients/infinitejourney.png",
+        alt: "Infinite Journey logo",
+        width: 266,
+        height: 158,
+      },
+    },
+    {
       name: "Faremakers.com",
       website: "https://faremakers.com",
+      permissionConfirmed: true,
       logo: {
         src: "/clients/faremakers.png",
         alt: "Faremakers.com logo",
@@ -29,6 +55,7 @@ export const clients = z.array(clientSchema).parse(
     {
       name: "FastSports.tv",
       website: "https://fastsports.tv",
+      permissionConfirmed: true,
       logo: {
         src: "/clients/fastsports.png",
         alt: "FastSports.tv logo",
@@ -37,8 +64,31 @@ export const clients = z.array(clientSchema).parse(
       },
     },
     {
+      name: "Almarah Foundation UK",
+      website: "https://almarah.org.uk",
+      permissionConfirmed: true,
+      logo: {
+        src: "/clients/almarah.png",
+        alt: "Almarah Foundation UK logo",
+        width: 160,
+        height: 57,
+      },
+    },
+    {
+      name: "JanSport",
+      website: "https://www.jansport.com",
+      permissionConfirmed: true,
+      logo: {
+        src: "/clients/jansport.avif",
+        alt: "JanSport logo",
+        width: 170,
+        height: 114,
+      },
+    },
+    {
       name: "BusyBees Dubai",
       website: "https://busybeesdubai.com",
+      permissionConfirmed: true,
       logo: {
         src: "/clients/busybees.png",
         alt: "BusyBees Dubai logo",
@@ -49,6 +99,7 @@ export const clients = z.array(clientSchema).parse(
     {
       name: "Samir & Aly",
       website: "https://samirandaly.com",
+      permissionConfirmed: false,
       logo: {
         src: "/clients/samir-and-aly.png",
         alt: "Samir & Aly logo",
@@ -57,21 +108,7 @@ export const clients = z.array(clientSchema).parse(
         padded: true,
       },
     },
-    {
-      name: "Almarah Foundation UK",
-      website: "https://almarah.org.uk",
-      logo: {
-        src: "/clients/almarah.png",
-        alt: "Almarah Foundation UK logo",
-        width: 160,
-        height: 57,
-      },
-    },
-  ].map((client) => ({
-    ...client,
-    relationshipConfirmed: true,
-    permissionConfirmed: false,
-  })),
+  ].map((client) => ({ ...client, relationshipConfirmed: true })),
 );
 // Testimonial supplied for publication by the owner on 15 October 2026.
 // This is a direct client testimonial, not a Trustpilot review.

@@ -11,7 +11,11 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" href="/privacy" updated="4 November 2026">
+    <LegalPage
+      title="Privacy policy"
+      href="/privacy"
+      updated="13 December 2026"
+    >
       <p>
         This policy explains how {site.name} (“AIM Digital”, “we”, “us”) uses
         personal information when you visit this website or contact us. We are
@@ -72,9 +76,14 @@ export default function PrivacyPage() {
       </p>
       <ul>
         <li>
-          <strong>Resend</strong>, which delivers quote requests to our inbox.
-          Resend may process data in the United States under safeguards approved
-          for UK data transfers.
+          <strong>Zoho Mail</strong>, which hosts our business email, including
+          the quote requests sent from this website. Zoho may process data in
+          the United States under safeguards approved for UK data transfers.
+        </li>
+        <li>
+          <strong>Resend</strong>, which delivers the quote and demo requests
+          sent from this website to our inbox. Resend may process data in the
+          United States under safeguards approved for UK data transfers.
         </li>
         <li>
           <strong>Our website hosting and database providers</strong>, which

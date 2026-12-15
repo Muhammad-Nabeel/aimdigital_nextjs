@@ -70,6 +70,18 @@ export default async function ServicePage({
         {service.answer}
       </p>
       <ServiceShowcase showcase={service.showcase} />
+      {service.productsNote && (
+        <p className="mt-8 max-w-3xl rounded-xl bg-muted p-5 leading-relaxed">
+          {service.productsNote}{" "}
+          <Link
+            href="/products"
+            className="font-semibold text-primary underline"
+          >
+            See our products
+          </Link>
+          .
+        </p>
+      )}
       <div className="mt-12 grid gap-8 lg:grid-cols-2">
         <section className="rounded-2xl border border-border p-7">
           <h2 className="text-2xl font-semibold">What is included?</h2>

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { Section, SectionHeading } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ProjectCard } from "@/components/cards";
+import { CaseStudyCard, ProjectCard } from "@/components/cards";
 import { CTABanner } from "@/components/cta-banner";
 import { ServiceShowcase } from "@/components/service-showcase";
 import { projects } from "@/content/projects";
 import { services } from "@/content/services";
+import { getCaseStudies } from "@/lib/case-studies";
 
 export const metadata: Metadata = {
   title: "Our work",
@@ -14,7 +17,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/work" },
 };
 
-export default function WorkPage() {
+export default async function WorkPage() {
+  const caseStudies = await getCaseStudies();
   return (
     <Section>
       <Breadcrumbs items={[{ label: "Our work", href: "/work" }]} />
@@ -25,6 +29,27 @@ export default function WorkPage() {
         ERP system in progress. Explore our client projects and our director’s
         personal project experience.
       </p>
+      {caseStudies.length > 0 && (
+        <section className="mt-12">
+          <SectionHeading
+            eyebrow="Case studies"
+            title="The challenge, the build and the results."
+          />
+          <div className="grid gap-10 md:grid-cols-3">
+            {caseStudies.slice(0, 3).map((study) => (
+              <CaseStudyCard key={study.id} study={study} />
+            ))}
+          </div>
+          {caseStudies.length > 3 && (
+            <Link
+              href="/case-studies"
+              className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
+            >
+              All case studies <ArrowUpRight className="size-4" />
+            </Link>
+          )}
+        </section>
+      )}
       <section className="mt-12">
         <SectionHeading
           eyebrow="Selected client work"

@@ -19,11 +19,11 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "AIM Digital | AI Software, E-commerce & Digital Marketing",
+    default: "AIM Digital | Travel CRM & Websites for UK Travel Agencies",
     template: "%s | AIM Digital",
   },
   description:
-    "AI-powered websites, bespoke software, e-commerce and digital marketing from AIM DIGITAL UK LTD. Tell us what your business needs next.",
+    "A custom travel CRM and agency booking websites for UK travel businesses, set up around your workflows by a UK team. Plus websites, software and online stores for any business.",
 };
 export default function RootLayout({
   children,
@@ -35,7 +35,9 @@ export default function RootLayout({
           <a href="#main-content" className="skip-link">
             Skip to main content
           </a>
-          <SiteShell header={<Header />} footer={<Footer />}>{children}</SiteShell>
+          <SiteShell header={<Header />} footer={<Footer />}>
+            {children}
+          </SiteShell>
         </ThemeProvider>
       </body>
     </html>

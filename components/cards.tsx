@@ -11,11 +11,18 @@ import {
   LifeBuoy,
   Layers,
   Package,
+  Users,
+  Globe,
+  MessageSquare,
 } from "lucide-react";
 import type { Service } from "@/content/services";
+import { getProduct, type Product } from "@/content/products";
+import type { Problem } from "@/content/problems";
+import { cn } from "@/lib/utils";
 
 import type { Project } from "@/content/projects";
 import { clients } from "@/content/testimonials";
+import type { CaseStudy } from "@/lib/case-studies";
 import Link from "next/link";
 const icons = {
   code: Code2,
@@ -28,6 +35,9 @@ const icons = {
   support: LifeBuoy,
   layers: Layers,
   package: Package,
+  users: Users,
+  globe: Globe,
+  message: MessageSquare,
 };
 export function ServiceCard({
   service,
@@ -61,6 +71,94 @@ export function ServiceCard({
     </article>
   );
 }
+// Products and problems say plainly whether something works today (roadmap §1, rule 2).
+const badgeStyles = {
+  available: "border-primary/30 bg-primary/10 text-primary",
+  "early-access":
+    "border-amber-600/40 bg-amber-100 text-amber-900 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-200",
+  "in-development":
+    "border-amber-600/40 bg-amber-100 text-amber-900 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-200",
+};
+const badgeLabels = {
+  available: "Available",
+  "early-access": "Early access",
+  "in-development": "Planned",
+};
+export function StatusBadge({
+  status,
+  className,
+}: {
+  status: keyof typeof badgeStyles;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-xs font-semibold",
+        badgeStyles[status],
+        className,
+      )}
+    >
+      {badgeLabels[status]}
+    </span>
+  );
+}
+export function ProblemCard({ problem }: { problem: Problem }) {
+  return (
+    <article className="flex h-full flex-col rounded-2xl border border-border bg-card p-7">
+      <StatusBadge status={problem.status} className="self-start" />
+      <h3 className="mt-5 text-lg font-semibold leading-snug tracking-tight">
+        “{problem.problem}”
+      </h3>
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+        {problem.detail}
+      </p>
+      <p className="mt-5 border-t border-border pt-5 text-xs font-semibold uppercase tracking-widest text-primary">
+        How we solve it
+      </p>
+      <p className="mt-2 text-sm leading-relaxed">{problem.solution}</p>
+      <ul className="mt-auto flex flex-wrap gap-x-5 pt-5">
+        {problem.products.map((slug) => {
+          const product = getProduct(slug);
+          if (!product) throw new Error(`Unknown product ${slug}`);
+          return (
+            <li key={slug}>
+              <Link
+                href={`/products/${slug}`}
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
+              >
+                See {product.name}
+                <ArrowUpRight className="size-4 text-primary" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </article>
+  );
+}
+export function ProductCard({ product }: { product: Product }) {
+  const Icon = icons[product.icon];
+  return (
+    <article className="flex h-full flex-col rounded-2xl border border-border bg-card p-7 transition-colors hover:border-primary/50">
+      <div className="mb-8 flex items-center justify-between gap-3">
+        <Icon className="size-7 text-primary" aria-hidden="true" />
+        <StatusBadge status={product.status} />
+      </div>
+      <h3 className="text-xl font-semibold tracking-tight">{product.name}</h3>
+      <p className="mb-6 mt-3 text-sm leading-7 text-muted-foreground">
+        {product.tagline}
+      </p>
+      <Link
+        href={`/products/${product.slug}`}
+        className="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
+      >
+        Explore {product.name}
+        <ArrowUpRight className="size-4 text-primary" />
+      </Link>
+    </article>
+  );
+}
 export function ProjectCard({ project }: { project: Project }) {
   const client = clients.find((entry) => entry.name === project.clientName);
   if (!client)
@@ -80,18 +178,7 @@ export function ProjectCard({ project }: { project: Project }) {
           aria-label={`Visit ${client.name} website (opens in a new tab)`}
           className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-          <Image
-            src={client.logo.src}
-            alt={client.logo.alt}
-            width={client.logo.width}
-            height={client.logo.height}
-            sizes="200px"
-            className={
-              client.logo.padded
-                ? "h-52 w-52 max-w-full shrink-0 object-contain"
-                : "max-h-20 w-auto max-w-full object-contain"
-            }
-          />
+          <ClientLogo name={client.name} />
         </a>
       </div>
       <div className="flex flex-1 flex-col p-6">
@@ -130,6 +217,73 @@ export function ProjectCard({ project }: { project: Project }) {
             </a>
           )}
         </div>
+      </div>
+    </article>
+  );
+}
+// Logos appear only with the client's permission; otherwise the name is shown.
+export function ClientLogo({ name }: { name: string }) {
+  const client = clients.find((entry) => entry.name === name);
+  if (!client?.permissionConfirmed)
+    return (
+      <span className="text-center text-lg font-semibold text-slate-900">
+        {name}
+      </span>
+    );
+  return (
+    <Image
+      src={client.logo.src}
+      alt={client.logo.alt}
+      width={client.logo.width}
+      height={client.logo.height}
+      sizes="200px"
+      className={
+        client.logo.padded
+          ? "h-52 w-52 max-w-full shrink-0 object-contain"
+          : "max-h-20 w-auto max-w-full object-contain"
+      }
+    />
+  );
+}
+export function CaseStudyCard({ study }: { study: CaseStudy }) {
+  const href = `/case-studies/${study.slug}`;
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
+      {study.cover ? (
+        <Image
+          src={study.cover.src}
+          alt={study.cover.alt}
+          width={800}
+          height={450}
+          sizes="(max-width: 768px) 100vw, 33vw"
+          className="aspect-video w-full object-cover"
+        />
+      ) : (
+        <div className="bg-muted/50 p-6">
+          <div className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5">
+            <ClientLogo name={study.client} />
+          </div>
+        </div>
+      )}
+      <div className="flex flex-1 flex-col p-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+          {study.industry}
+        </p>
+        <h3 className="mt-2 text-xl font-semibold tracking-tight">
+          <Link href={href} className="hover:text-primary">
+            {study.title}
+          </Link>
+        </h3>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {study.summary}
+        </p>
+        <Link
+          href={href}
+          className="mt-auto inline-flex min-h-11 items-center gap-2 pt-6 text-sm font-semibold text-primary"
+        >
+          Read case study<span className="sr-only">: {study.title}</span>
+          <ArrowUpRight className="size-4" />
+        </Link>
       </div>
     </article>
   );

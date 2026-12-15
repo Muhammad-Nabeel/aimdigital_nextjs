@@ -11,7 +11,7 @@ import { site } from "@/config/site";
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "AIM Digital is a UK company building websites, software, SaaS and e-commerce solutions, with search and marketing support around them.",
+    "AIM Digital is a UK company making a custom travel CRM and booking websites for travel agencies, plus websites, software and online stores for other businesses.",
   alternates: { canonical: "/about" },
 };
 
@@ -37,14 +37,14 @@ export default function AboutPage() {
         <Breadcrumbs items={[{ label: "About", href: "/about" }]} />
         <p className="eyebrow">About AIM Digital</p>
         <h1 className="section-title max-w-3xl">
-          One partner for software, commerce and growth.
+          Travel software, built by a UK team.
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
           {site.name} is a UK company based in {site.address.city},{" "}
-          {site.address.county}. We build business websites, custom software,
-          SaaS products and online stores, and support them with search,
-          marketing and content, so the pieces of your digital presence work
-          together.
+          {site.address.county}. Our main products are a custom travel CRM and
+          booking websites for travel agencies, set up around how each agency
+          works. We also build business websites, custom software and online
+          stores, and support them with search, marketing and content.
         </p>
         <ul className="mt-8 space-y-3 text-sm">
           {[

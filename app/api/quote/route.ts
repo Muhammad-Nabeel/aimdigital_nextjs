@@ -1,10 +1,11 @@
+import { withinFormLimit } from "@/lib/form-limit";
+import { mailer, mailSettings } from "@/lib/mailer";
 import { quoteEmail, quoteMessage, quoteSchema } from "@/lib/quote";
 
 const failed = () =>
   Response.json(
     {
-      error:
-        "We couldn’t send your request. Please try again or email support@aimdigitallimited.co.uk directly.",
+      error: `We couldn’t send your request. Please try again or email ${quoteEmail} directly.`,
     },
     { status: 503 },
   );
@@ -52,30 +53,27 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !from) return failed();
+  if (!(await withinFormLimit("quote", request))) {
+    return Response.json(
+      {
+        error: `You’ve sent several requests in the last hour. Please try again later or email ${quoteEmail} directly.`,
+      },
+      { status: 429 },
+    );
+  }
+  const settings = await mailSettings();
+  if (!settings) return failed();
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": `quote/${quote.requestId}`,
-      },
-      body: JSON.stringify({
-        from,
-        to: [quoteEmail],
-        reply_to: quote.email,
-        subject: `Quote request: ${quote.service} — ${quote.name}`,
-        text: quoteMessage(quote),
-      }),
-      signal: AbortSignal.timeout(10000),
+    const sent = await mailer.send(settings, {
+      to: quoteEmail,
+      replyTo: quote.email,
+      subject: `Quote request: ${quote.service} — ${quote.name}`,
+      text: quoteMessage(quote),
+      // A retried submission keeps its request ID, so Resend sends it only once.
+      idempotencyKey: `quote-${quote.requestId}`,
     });
-    if (!response.ok) return failed();
-    const sent = await response.json();
-    if (!sent.id) return failed();
+    if (!sent) return failed();
     return Response.json({ success: true });
   } catch {
     return failed();

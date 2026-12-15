@@ -1,0 +1,70 @@
+---
+{
+  "title": "Why does page speed matter for travel websites?",
+  "slug": "travel-website-speed-and-images",
+  "description": "Travel websites are full of large photos, and many visitors browse on mobile data. Slow pages lose enquiries. Here is how we approached speed and images when building EasyTrip.",
+  "date": "2026-12-21",
+  "author": "aim-digital",
+  "category": "Travel websites",
+  "tags": ["case-study", "travel", "travel-websites", "performance"],
+  "coverImage": "/brand/search-concept.svg",
+  "coverAlt": "Illustrative page speed concept; not client data",
+  "faq":
+    [
+      {
+        "question": "How can I check my website's speed?",
+        "answer": "Google's free PageSpeed Insights tool gives a quick report for mobile and desktop. Test your home page and your most important package or service pages.",
+      },
+      {
+        "question": "Do I need to rebuild my site to make it faster?",
+        "answer": "Not always. Image sizes, caching and a few technical fixes often make a noticeable difference to an existing site. A rebuild makes sense when the underlying platform is the problem.",
+      },
+    ],
+  "keyTakeaways":
+    [
+      "Travel pages are image-heavy, so image handling has the biggest effect on speed.",
+      "Many travellers browse on phones and mobile data, so test on mobile first.",
+      "A content delivery network such as Cloudflare serves pages from closer to the visitor.",
+    ],
+  "relatedServices": ["ai-website-software-development", "seo"],
+  "draft": true,
+  "sample": false,
+}
+---
+
+Page speed matters for travel websites because they are full of large destination photos, and many travellers browse on their phones using mobile data. If a package page takes too long to load, the visitor goes back to the search results and picks another agency. Faster pages keep more visitors, and speed is one of the signals search engines consider.
+
+## Why are travel websites often slow?
+
+Travel sites face a particular combination of problems:
+
+- **Large images.** Destination and hotel photos are often uploaded straight from a camera or a supplier, at many times the size a phone needs.
+- **Lots of content.** Packages, routes, activities and blog posts all add weight.
+- **Third-party scripts.** Chat widgets, tracking tags and embedded maps each add loading time.
+- **Distance.** If the server is far from your visitors and there is no content delivery network, every request travels further.
+
+## How did we approach speed for EasyTrip?
+
+[EasyTrip's website](/case-studies/easytrip-travel-website) covers flights, Umrah, tours, hotels, visas, activities, insurance and transport, so it has a lot of images and content. We built it with Next.js, which optimises images automatically, so each visitor's browser receives an image sized for their screen. The site is served through Cloudflare, which delivers content from locations closer to the visitor.
+
+Making these choices at the start is far easier than fixing a slow site later.
+
+## What can you do on your existing site?
+
+You don't always need a rebuild. Start with these checks:
+
+1. **Resize and compress images** before uploading, or use a platform that does it for you.
+2. **Load images lazily**, so images further down the page load only when the visitor scrolls to them.
+3. **Review third-party scripts.** Remove the ones you no longer use.
+4. **Use a content delivery network** to serve your site from closer to your visitors.
+5. **Test on a real phone** using mobile data, not only on office Wi-Fi.
+
+## How do you measure progress?
+
+Run Google's PageSpeed Insights on your home page and your most visited package pages before you make changes, and again afterwards. Look at the mobile results first. Keep a simple note of what you changed and when, so you can see which changes helped.
+
+## When does a rebuild make sense?
+
+If your platform cannot resize images, your theme loads heavy code on every page, or simple changes keep breaking the site, a rebuild may cost less over time than repeated fixes. We explain the alternative in a later article on fixing slow websites without rebuilding them.
+
+To discuss a fast, image-friendly travel website, see our [travel website product](/products/travel-websites) or read [what a travel agency website should include](/blog/travel-agency-website-lessons-from-easytrip).

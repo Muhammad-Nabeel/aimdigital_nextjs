@@ -10,7 +10,7 @@ Phase 1 uses working anchors for on-page navigation, mailto links for quotes, an
 
 Phase 2 uses gray-matter with an explicit patched YAML parser, Zod and @mdx-js/mdx on the server. The renderer restricts input to Markdown/GFM, rejecting imports, expressions, JSX and body H1s. Frontmatter, service references and author IDs are validated; draft posts are excluded. The owner confirmed WordPress, so the importer targets WXR exports and produces drafts, missing-field reports and proposed 301 mappings. No real source export or custom theme/component structure has been supplied; media, shortcodes and embeds require review.
 
-Phase 3 adds real case-study content models, approved testimonials, trust pages and React Hook Form/Zod forms. Use a server handler, Resend, a honeypot and durable shared rate limiting. Keep sender credentials server-side. Do not use an in-memory limiter as the sole Vercel protection.
+Phase 3 adds real case-study content models, approved testimonials, trust pages and React Hook Form/Zod forms. Use a server handler, Zoho Mail SMTP (Nodemailer), a honeypot and durable shared rate limiting. Keep sender credentials server-side. Do not use an in-memory limiter as the sole Vercel protection.
 
 Phase 4 adds reusable typed JSON-LD, metadata, feeds, crawler files, redirect mappings, consent-controlled analytics and clearly marked legal drafts. SearchAction must describe a real search endpoint. Review/AggregateRating must remain absent until verifiable review data exists. Consent must default to denying optional analytics and support withdrawal.
 
@@ -18,7 +18,7 @@ Phase 5 performs mobile Lighthouse, WCAG checks, Playwright smoke tests and depl
 
 ## Dependencies
 
-Phase 1: Next.js, React, TypeScript, Tailwind/PostCSS, lucide-react, Zod, next-themes, Radix Slot, class-variance-authority, clsx, tailwind-merge, ESLint and Prettier. Installed versions are pinned after resolution with package-lock.json. Add gray-matter and the MDX compiler in Phase 2; React Hook Form, resolvers, Resend and shared rate limiting in Phase 3; Playwright in Phase 5.
+Phase 1: Next.js, React, TypeScript, Tailwind/PostCSS, lucide-react, Zod, next-themes, Radix Slot, class-variance-authority, clsx, tailwind-merge, ESLint and Prettier. Installed versions are pinned after resolution with package-lock.json. Add gray-matter and the MDX compiler in Phase 2; React Hook Form, resolvers, Nodemailer and shared rate limiting in Phase 3; Playwright in Phase 5.
 
 ## Theme
 

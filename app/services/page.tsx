@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ServiceCard } from "@/components/cards";
@@ -15,15 +16,19 @@ export default function ServicesPage() {
   return (
     <Section>
       <Breadcrumbs items={[{ label: "Services", href: "/services" }]} />
-      <p className="eyebrow">Connected digital services</p>
+      <p className="eyebrow">Other services</p>
       <h1 className="section-title">
-        Start with your goal.
+        Websites, software and marketing
         <br />
-        Find the right solution.
+        for any business.
       </h1>
       <p className="mb-12 mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-        From a focused technical fix to a new digital platform, explore how we
-        can support the next stage of your business.
+        Alongside our{" "}
+        <Link href="/products" className="text-primary underline">
+          travel software
+        </Link>
+        , we help any business with services from a focused technical fix to a
+        new digital platform.
       </p>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((service, index) => (

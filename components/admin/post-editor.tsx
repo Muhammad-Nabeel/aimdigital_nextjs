@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteBlogAction, saveBlogAction } from "@/app/admin/actions";
+import { CoverPicker } from "@/components/admin/cover-picker";
 import { Button } from "@/components/ui/button";
 import { coverLibrary } from "@/lib/admin/covers";
 import type { StoredPost } from "@/lib/blog-store";
@@ -16,10 +16,10 @@ const control = "mt-2 w-full rounded-xl border border-border bg-background px-4 
 const label = "block text-sm font-medium";
 const hint = "mt-1 text-xs font-normal text-muted-foreground";
 
-function slugify(value: string) {
+export function slugify(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 }
-const lines = (value: string) => value.split("\n").map((line) => line.trim()).filter(Boolean);
+export const lines = (value: string) => value.split("\n").map((line) => line.trim()).filter(Boolean);
 
 export function PostEditor({ post, services, authors }: { post?: StoredPost; services: Option[]; authors: Option[] }) {
   const router = useRouter();
@@ -125,14 +125,7 @@ export function PostEditor({ post, services, authors }: { post?: StoredPost; ser
         </div>
         <div className="space-y-4 rounded-3xl border border-border bg-card p-5">
           <p className={label}>Cover image</p>
-          <div className="grid grid-cols-2 gap-2">
-            {coverLibrary.map((src) => (
-              <button key={src} type="button" aria-pressed={coverImage === src} onClick={() => setCoverImage(src)}
-                className={`relative aspect-video overflow-hidden rounded-xl border-2 bg-muted ${coverImage === src ? "border-primary" : "border-transparent"}`}>
-                <Image src={src} alt="" fill sizes="10rem" className="object-cover" />
-              </button>
-            ))}
-          </div>
+          <CoverPicker value={coverImage} library={coverLibrary} onChange={(src) => src && setCoverImage(src)} />
           <label className={label}>Image description<span className={hint}>Alt text for screen readers.</span>
             <input className={control} value={coverAlt} required maxLength={300} onChange={(event) => setCoverAlt(event.target.value)} /></label>
         </div>

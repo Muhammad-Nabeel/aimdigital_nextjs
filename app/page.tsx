@@ -5,10 +5,11 @@ import { Hero } from "@/components/home/hero";
 import { LogoCloud } from "@/components/home/logo-cloud";
 import { Pricing } from "@/components/home/pricing";
 import { Section, SectionHeading } from "@/components/section";
-import { ServiceCard, ProjectCard } from "@/components/cards";
+import { ProductCard, ServiceCard, ProjectCard } from "@/components/cards";
 import { FAQAccordion } from "@/components/faq-accordion";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
+import { products } from "@/content/products";
 import { services } from "@/content/services";
 import { projects } from "@/content/projects";
 import { stats } from "@/content/testimonials";
@@ -18,7 +19,7 @@ import { PostCard } from "@/components/blog/post-card";
 import { Leadership } from "@/components/home/leadership";
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-  title: "AIM Digital | AI Software, E-commerce & Digital Marketing",
+  title: "AIM Digital | Travel CRM & Websites for UK Travel Agencies",
 };
 const process = [
   {
@@ -52,11 +53,29 @@ export default async function Home() {
     <>
       <Hero />
       <LogoCloud />
+      <Section id="products">
+        <SectionHeading
+          eyebrow="Our products"
+          title="Software for your travel agency."
+          description="Start with the CRM or a booking website. We set it up around the way your team already works."
+        />
+        <div className="grid gap-5 md:grid-cols-3">
+          {products.map((product) => (
+            <ProductCard key={product.slug} product={product} />
+          ))}
+        </div>
+        <Link
+          href="/products"
+          className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-primary"
+        >
+          See all products <ArrowUpRight className="size-4" />
+        </Link>
+      </Section>
       <Section id="services" className="bg-muted/50">
         <SectionHeading
-          eyebrow="What we do"
-          title="One partner. Your whole digital picture."
-          description="Start with a single challenge or connect the pieces. Our services work together around your business goals."
+          eyebrow="Other services"
+          title="Not a travel business? We can still help."
+          description="We also build business websites, custom software and online stores, and help you get found online."
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {homeServices.map((service, index) => (

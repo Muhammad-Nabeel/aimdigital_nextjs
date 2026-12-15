@@ -1,21 +1,29 @@
 import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { site, addressLine, navigation, legalNavigation } from "@/config/site";
+import { products } from "@/content/products";
 import { Container } from "@/components/section";
+import { getSiteSettings } from "@/lib/site-settings";
 import Link from "next/link";
-export function Footer() {
+import { SiteLogo } from "./site-logo";
+export async function Footer() {
+  const { logo, logoDark } = await getSiteSettings();
   return (
     <>
       <footer className="border-t border-border pb-28 pt-16 sm:pb-8">
         <Container>
-          <div className="grid gap-10 md:grid-cols-[2fr_1fr_1.5fr]">
+          <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1.5fr]">
             <div>
-              <Link href="/" className="text-2xl font-bold tracking-tight">
-                AIM<span className="text-primary"> DIGITAL</span>
+              <Link
+                href="/"
+                aria-label="AIM Digital home"
+                className="block w-fit"
+              >
+                <SiteLogo logo={logo} logoDark={logoDark} />
               </Link>
               <p className="mt-4 max-w-sm leading-relaxed text-muted-foreground">
-                Software, commerce and marketing.
+                Travel software that fits how your agency works.
                 <br />
-                Built around your next stage of growth.
+                Plus websites, software and marketing for any business.
               </p>
               <div className="mt-5 flex flex-wrap gap-5 text-sm">
                 <a
@@ -46,12 +54,31 @@ export function Footer() {
                 </a>
               </div>
             </div>
+            <nav aria-label="Products" className="flex flex-col gap-3">
+              <p className="font-semibold">Products</p>
+              {products.map((product) => (
+                <Link key={product.slug} href={`/products/${product.slug}`}>
+                  {product.name}
+                  {product.status === "early-access" && (
+                    <span className="text-muted-foreground">
+                      {" "}
+                      (early access)
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </nav>
             <nav aria-label="Footer navigation" className="flex flex-col gap-3">
               {navigation.map((item) => (
                 <Link key={item.label} href={item.href}>
                   {item.label}
                 </Link>
               ))}
+              {/* rel omits noreferrer so the shop's analytics can see visits from this site. */}
+              <a href={site.shopUrl} target="_blank" rel="noopener">
+                Templates shop ↗
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </nav>
             <div className="space-y-3 text-sm">
               <a className="font-semibold" href={`mailto:${site.email}`}>

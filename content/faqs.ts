@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { site, standardHourlyRate } from "@/config/site";
+import { productSlugs } from "@/content/products";
 export const faqCategories = [
   "General",
   "Pricing",
@@ -9,12 +10,15 @@ export const faqCategories = [
   "Etsy",
   "Digital Marketing",
   "Support",
+  "Travel",
 ] as const;
 export const faqSchema = z.object({
   question: z.string().min(1),
   answer: z.string().min(1),
   category: z.enum(faqCategories),
   relatedServices: z.array(z.string()).optional(),
+  // Product pages show the Travel FAQs that name them, plus those naming none.
+  relatedProducts: z.array(z.enum(productSlugs)).optional(),
 });
 export type FAQ = z.infer<typeof faqSchema>;
 export const faqs = z.array(faqSchema).parse([
@@ -205,5 +209,51 @@ export const faqs = z.array(faqSchema).parse([
     question: "Can you fix a website bug?",
     answer:
       "Share the symptoms, affected pages and steps to reproduce the problem without including sensitive data. We assess the issue and discuss an investigation or repair scope.",
+  },
+  // Travel FAQs (roadmap §5.6). DRAFT: the owner approves the answers before
+  // launch. They state only confirmed features (roadmap §5.2). Questions on
+  // data hosting, setup time, contracts and support wait for Q3 and Q5.
+  {
+    category: "Travel",
+    relatedProducts: ["travel-crm", "travel-websites"],
+    question: "Can you customise the software to how our agency works?",
+    answer:
+      "Yes. Customisation is how we work. We set the CRM and the website up around your branches, staff and workflow, and build extra features to your requirements. Custom work is scoped in a discovery call and quoted separately from your plan.",
+  },
+  {
+    category: "Travel",
+    relatedProducts: ["travel-crm"],
+    question: "Do we need to install anything to use the Travel CRM?",
+    answer:
+      "No. The CRM is hosted by us. Each agency has its own company account, with its own users and branches, and your team signs in from a web browser.",
+  },
+  {
+    category: "Travel",
+    relatedProducts: ["travel-crm"],
+    question: "Can you move our data from spreadsheets or another system?",
+    answer:
+      "Yes. The CRM can import data from your previous system. During setup we review where your customers and bookings are kept today, and agree with you what we import.",
+  },
+  {
+    category: "Travel",
+    relatedProducts: ["travel-websites"],
+    question: "Can customers pay by card on the travel website?",
+    answer:
+      "Not yet. Today customers can pay by cash on delivery or at your branch. Online card payments through providers such as Stripe and PayPal are planned, and we'll tell you before they are available.",
+  },
+  {
+    category: "Travel",
+    relatedProducts: ["travel-websites", "travel-crm"],
+    question: "Do website bookings go straight into the CRM?",
+    answer:
+      "Website enquiries can go straight into the CRM inbox today. Sending full website bookings to the CRM is planned but not built yet, so it isn't part of any plan.",
+  },
+  {
+    category: "Travel",
+    relatedProducts: ["travel-chatbot"],
+    question:
+      "When will the WhatsApp, Instagram and Facebook chatbot be available?",
+    answer:
+      "The chatbot is in development and has no release date yet. Join early access and tell us which enquiries you'd want automated. We'll keep you updated as it takes shape.",
   },
 ]);

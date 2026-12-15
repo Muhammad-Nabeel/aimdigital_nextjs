@@ -98,23 +98,29 @@
     background: radial-gradient(circle, #0067ff55, transparent 70%);
     filter: blur(45px);
   }
+  /* About 4.3:1, the shape of a wordmark logo, so a wide logo fills the box. On phones it takes
+     what the header leaves beside the theme toggle and menu button (~190px), up to 188px wide,
+     so the header stays on one line. */
   .logo-window {
-    width: 174px;
-    height: 54px;
+    width: min(188px, 100vw - 190px);
+    aspect-ratio: 30 / 7;
     overflow: hidden;
     position: relative;
     display: block;
     border-radius: 5px;
-    background: white;
     flex-shrink: 0;
+    @variant sm {
+      width: 240px;
+    }
   }
+  /* Crops the built-in logo's wide margins: in percentages of the box, so it works at any size. */
   .logo-image {
     position: absolute;
     max-width: none;
-    width: 400px;
+    width: 172.8%;
     height: auto;
-    left: -110px;
-    top: -46px;
+    left: -35.6%;
+    top: -85.4%;
   }
   .skip-link {
     position: fixed;

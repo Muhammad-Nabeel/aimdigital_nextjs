@@ -31,15 +31,15 @@ npm start
 - `content/services.ts`: all eight services, icons, answer-first copy, scope, deliverables, process, comparisons and configurable quote/from pricing.
 - `config/site.ts` also holds the `aimdigitaluk` profile/feedback links and owner-reported eBay figures. See [the eBay showcase guide](docs/ebay-showcase.md) for dated screenshots and case-study evidence.
 - `content/projects.ts`: five owner-supplied real projects, with in-progress and director-experience attribution. See [the project content record](docs/project-content.md).
-- `content/testimonials.ts`: seven owner-confirmed clients, logo permission flags, empty verified reviews and TODO statistics. See [logo sources and the pricing update](docs/client-logos.md).
+- `content/testimonials.ts`: eight owner-confirmed clients in display order, per-client logo permission flags (logos show only when confirmed), empty verified reviews and TODO statistics. See [logo sources and the pricing update](docs/client-logos.md).
 - `content/faqs.ts`: 31 FAQs across eight categories; `/faq` supports search and filtering.
 - `content/blog/*.mdx`: sample articles; `schema.ts` defines frontmatter and approved authors.
 - `lib/blog.ts`, `lib/frontmatter.ts`, `lib/mdx.tsx`: draft exclusion, schema validation and restricted Markdown rendering.
 - `app/globals.css`: light/dark semantic tokens based on the existing branding.
 
-All quote CTAs lead to `/quote`. The form collects name, email, optional company/phone, service, budget, timing and project requirements. `/api/quote` validates submissions and sends plain-text email through Resend to **support@aimdigitallimited.co.uk**; Reply-To uses the client's email. The destination is fixed in `lib/quote.ts`. Success is shown only after Resend accepts the email; delivery to the recipient's inbox must be verified separately. Failed submissions preserve the form details and offer a direct email link.
+All quote CTAs lead to `/quote`. The form collects name, email, optional company/phone, service, budget, timing and project requirements. `/api/quote` validates submissions and sends a plain-text email through [Resend](https://resend.com) to **support@aimdigitallimited.co.uk**; Reply-To uses the client's email. The product pages' "See it live" form (`/api/demo-link`) works the same way: it emails our team, who reply with the demo link. The destination is `site.email` in `config/site.ts` (used site-wide). Success is shown only after Resend accepts the email; delivery to the inbox must be verified separately.
 
-To enable sending, set `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` in `.env.local` and your deployment environment. Use a sender address on a [domain verified in Resend](https://resend.com/docs/dashboard/domains/introduction). These credentials are not included in the repository; without them, the form reports that sending failed. Never put secrets into `NEXT_PUBLIC_*` variables. Run `npm run test:quote` for validation and mocked email tests; no real email is sent by tests. The endpoint has a honeypot, same-origin checking, field limits and idempotent retries. Configure host-level rate limiting before public deployment to limit automated submissions.
+To enable sending, sign in to the admin and open **Settings → Email**: paste a Resend API key ("Sending access" is enough), set the "Send from" address and click **Send test email**. The address must be on a domain verified in Resend (resend.com/domains). The settings are stored in the database (row 2 of `site_settings`) and the key is never shown again. `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in the environment are the fallback. The mail code is in `lib/mailer.ts`; without a key, the forms report that sending failed. Never put secrets into `NEXT_PUBLIC_*` variables. Run `npm run test:quote` for validation and mocked email tests; no real email is sent by tests. The endpoints have a honeypot, same-origin checking, field limits, and an idempotency key taken from the request ID, so Resend sends a retried submission only once. Each visitor (by IP address) can send each form 5 times an hour; the count is kept in the `admin_rate_limits` table (`lib/form-limit.ts`), so it holds across serverless instances. If the database can't be reached, the form still sends.
 
 Meeting CTA uses the current site's contact page; set `NEXT_PUBLIC_BOOKING_URL` to a verified booking URL when available. Analytics and external booking embeds have not been implemented.
 
@@ -62,6 +62,18 @@ No real export has been supplied yet. Imported posts stay as drafts; review the 
 Blog routes: `/blog`, `/blog/[slug]`, `/blog/category/[category]` and `/blog/tag/[tag]`. Archives paginate using `?page=2`; invalid or out-of-range pages return 404. The current page size is two to exercise pagination with three samples. Increase `PAGE_SIZE` in `lib/blog.ts` for your actual catalogue.
 
 Category/tag indexes render on demand because they read pagination query parameters. Articles and service pages prerender at build time. Redeploy after changing local content. Blog bodies support Markdown, GFM tables and automatically linked H2/H3 contents; executable MDX and inline images are rejected. Use validated cover assets through next/image.
+
+## Case studies
+
+Case studies are written in the admin studio at `/admin/case-studies`, stored in the `case_studies` table and validated by `lib/case-studies.ts`. Public routes: `/case-studies` and `/case-studies/[slug]`; the latest three also appear on `/work`, and published studies are listed in the sitemap. Drafts and future-dated studies stay private. Bodies use the same restricted Markdown as the blog. Choosing a client from the list in `content/testimonials.ts` shows their logo when permission is confirmed; any other client shows as a name.
+
+The table comes from the `20261211181250_case_studies` migration. Run `npm run db:deploy` against each database **before** deploying this code, otherwise `/work`, `/case-studies` and the sitemap return errors.
+
+## Site settings
+
+The header and footer logo is chosen in the admin at `/admin/settings`: upload an image or pick one from the media library. It is stored in the `site_settings` table (one row) and validated by `lib/site-settings.ts`. Until a logo is saved, the site shows the built-in `public/brand/aim-digital.webp` on a white box. A chosen logo sits on a transparent background. An optional second logo with light lettering is shown in the dark theme; without one, the dark theme shows the main logo on a white box. The value is cached; saving it in the admin refreshes every page. The media library won't delete the image in use as the logo.
+
+The table comes from the `20261213120000_site_settings` migration. Run `npm run db:deploy` against each database **before** deploying this code. Until then, the public site shows the built-in logo, but `/admin/settings` and the media library show an error. In development, restart `npm run dev` after any schema change: the running server keeps the Prisma client it created at startup, which doesn't know the new tables.
 
 ## Next checkpoint
 
