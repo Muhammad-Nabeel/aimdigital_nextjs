@@ -1,0 +1,69 @@
+---
+{
+  "title": "What is double-entry accounting, and why does a travel agency need it?",
+  "slug": "double-entry-accounting-for-travel-agencies",
+  "description": "Every travel booking moves money between the customer, the agency and a supplier. Double-entry accounting records both sides of each movement, so balances always add up. Here is how it works in a travel CRM.",
+  "date": "2027-01-01",
+  "author": "aim-digital",
+  "category": "Travel CRM",
+  "tags": ["case-study", "travel", "travel-crm", "accounting"],
+  "coverImage": "/brand/commerce-concept.svg",
+  "coverAlt": "Illustrative ledger with debit and credit columns; not client data",
+  "faq":
+    [
+      {
+        "question": "Do I need to understand accounting to use a CRM with a ledger?",
+        "answer": "Your sales staff don't. They record sales, receipts and refunds as normal, and the system creates the entries. Your accounts team or accountant reviews the reports.",
+      },
+      {
+        "question": "Does this replace our accountant?",
+        "answer": "No. It gives your accountant cleaner, more complete records. Tax and statutory accounts still need professional advice.",
+      },
+    ],
+  "keyTakeaways":
+    [
+      "Each booking involves money owed by the customer and money owed to a supplier.",
+      "Double-entry records both sides of every transaction, so the books always balance.",
+      "When the system creates the entries from each sale, staff don't need to be accountants.",
+    ],
+  "relatedServices": ["saas-development"],
+  "draft": true,
+  "sample": false,
+}
+---
+
+Double-entry accounting records every transaction twice: once where the money comes from and once where it goes. Each entry has a debit and a matching credit, so the books always balance. A travel agency needs it because every booking moves money between the customer, the agency and a supplier, and single-column records lose track of who owes what.
+
+## Why is travel accounting harder than it looks?
+
+A single ticket sale can involve:
+
+- The amount the customer owes the agency.
+- The amount the agency owes the airline or consolidator.
+- Taxes and card charges.
+- The agency's profit, which is the difference.
+
+Add part-payments, refunds and changes, and a simple list of "money in" and "money out" stops making sense. You can't easily see what each customer still owes or what you owe each supplier.
+
+## How does double-entry help?
+
+With double-entry, every transaction updates at least two accounts. For example, when a customer pays for a ticket, cash goes up and the amount the customer owes goes down. When you pay the supplier, cash goes down and the amount you owe the supplier goes down. Because every debit has a matching credit, the totals always balance. If they don't, something has been recorded wrongly, and you can find it.
+
+## What did we build for Advance Travel and Tourism?
+
+For [Advance Travel and Tourism](/case-studies/advance-travel-and-tourism-travel-crm), we built the accounting into the CRM. There is one chart of accounts for customers, vendors, banks, cash, income and expenses. Sales, refunds, receipts and payment vouchers are each recorded as balanced double-entry journal lines.
+
+Two design choices make the figures more reliable:
+
+- **Every sale, refund, receipt and voucher records balanced debit and credit entries in a single database transaction.** Either all the entries are saved or none are.
+- **Customer and vendor balances are kept by the database from the ledger itself**, so they can't drift from the accounts.
+
+## Do your sales staff need to learn accounting?
+
+No. Agents record a sale, a receipt or a refund in the normal way, and the system creates the journal entries. The accounts team reviews and approves transactions, and uses reports such as customer and agent statements, the cash book, the trial balance and profit and loss.
+
+## What should you check in any system you consider?
+
+Ask whether each transaction is recorded as balanced entries, whether balances are calculated from the ledger or typed in separately, and who can approve or change a transaction after it is saved. Then ask your accountant to review a sample of the reports.
+
+Read [why sales and accounts belong in one system](/blog/travel-crm-with-built-in-accounting), or explore our [travel CRM](/products/travel-crm).

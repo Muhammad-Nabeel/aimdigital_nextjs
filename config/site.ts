@@ -105,7 +105,12 @@ export const site = siteSchema.parse({
 });
 export const standardHourlyRate = `${new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 2 }).format(site.pricing.hourlyRateGBP)}/hour`;
 export const addressLine = Object.values(site.address).join(", ");
+// "Join early access" (chatbot) and "Ask us for prices" on the product pages.
+// The CRM and website pages use the demo link form instead. Point this at
+// "/demo" when the demo form ships (roadmap §7).
+export const demoUrl = site.bookingUrl;
 export const navigation = [
+  { label: "Products", href: "/products" },
   { label: "Services", href: "/services" },
   { label: "Our work", href: "/work" },
   { label: "Our approach", href: "/#process" },

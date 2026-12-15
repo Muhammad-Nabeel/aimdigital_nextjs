@@ -6,8 +6,6 @@ import { mediaBaseUrl, uploadFolder } from "./lib/media";
 const media = mediaBaseUrl();
 const config: NextConfig = {
   poweredByHeader: false,
-  // The quote form sends through SMTP, which needs Node's own net and tls modules.
-  serverExternalPackages: ["nodemailer"],
   images: {
     remotePatterns: media ? [new URL(`${media}/${uploadFolder}/**`)] : [],
   },

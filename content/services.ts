@@ -33,6 +33,8 @@ export const serviceSchema = z.object({
     .min(1),
   faqCategory: z.string(),
   showcase: z.literal("ebay").optional(),
+  // A line linking the service to /products (roadmap §15.7, PD7).
+  productsNote: z.string().min(1).optional(),
   comparison: z.object({
     question: z.string(),
     rows: z
@@ -126,6 +128,7 @@ export const services = z.array(serviceSchema).parse([
       "Tested, deployed web application",
       "Hosting, security and handover notes",
     ],
+    productsNote: "We build and run our own travel software.",
     faqCategory: "AI Website Development",
     comparison: {
       question: "Should you build an MVP or a full product first?",

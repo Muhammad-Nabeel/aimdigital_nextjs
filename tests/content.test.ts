@@ -6,6 +6,10 @@ import path from "node:path";
 import { parseFrontmatter } from "../lib/frontmatter";
 import { services, serviceSchema } from "../content/services";
 import { faqs, faqCategories } from "../content/faqs";
+import { products, productSchema, productSlugs } from "../content/products";
+import { problems } from "../content/problems";
+import { plans, planSchema, planPriceLabel } from "../content/pricing";
+import { projects } from "../content/projects";
 import { blogSchema } from "../content/blog/schema";
 import { migrateWordPress } from "../scripts/migrate-blog";
 import { pageNumber } from "../lib/blog";
@@ -51,6 +55,79 @@ test("service and FAQ content covers the requested scope", () => {
     }).success,
     false,
   );
+});
+test("products, problems and plans reference each other correctly", () => {
+  const unique = (values: string[]) => new Set(values).size === values.length;
+  assert.ok(unique(products.map((product) => product.slug)));
+  assert.ok(unique(problems.map((problem) => problem.id)));
+  assert.ok(unique(plans.map((plan) => plan.id)));
+  const problemIds = new Set(problems.map((problem) => problem.id));
+  for (const product of products) {
+    const words = product.answer.split(/\s+/).length;
+    assert.ok(words >= 40 && words <= 60, product.slug);
+    assert.ok(unique(product.features.map((feature) => feature.title)));
+    for (const feature of product.features)
+      for (const id of feature.problems)
+        assert.ok(problemIds.has(id), `${feature.title}: unknown ${id}`);
+    for (const id of product.planIds)
+      assert.ok(
+        plans.some((plan) => plan.id === id),
+        `unknown plan ${id}`,
+      );
+    for (const slug of product.proof.projectSlugs)
+      assert.ok(
+        projects.some((project) => project.slug === slug),
+        slug,
+      );
+    assert.equal(
+      product.proof.liveUrl === null,
+      product.proof.liveLabel === null,
+    );
+    assert.ok(faqs.some((faq) => faq.category === product.faqCategory));
+    // A product that isn't live has no feature described as available.
+    if (product.status === "early-access")
+      assert.ok(
+        product.features.every((feature) => feature.status !== "available"),
+        product.slug,
+      );
+  }
+  for (const problem of problems) {
+    // Each product a problem names has a feature that solves it.
+    const solving = problem.products
+      .map((slug) => {
+        const product = products.find((entry) => entry.slug === slug)!;
+        const features = product.features.filter((feature) =>
+          feature.problems.includes(problem.id),
+        );
+        assert.ok(features.length > 0, `${problem.id}: nothing in ${slug}`);
+        return features;
+      })
+      .flat();
+    // A problem only counts as available if a live feature solves it.
+    const available = solving.some((feature) => feature.status === "available");
+    assert.equal(
+      problem.status,
+      available ? "available" : "early-access",
+      problem.id,
+    );
+  }
+  assert.ok(problems.some((problem) => problem.homepage));
+  assert.equal(
+    productSchema.safeParse({ ...products[0], slug: "unknown" }).success,
+    false,
+  );
+  // Prices are never invented: null shows "Price on request".
+  assert.equal(
+    planSchema.safeParse({ ...plans[0], monthlyGBP: 0 }).success,
+    false,
+  );
+  assert.equal(
+    planPriceLabel({ ...plans[0], monthlyGBP: null }),
+    "Price on request",
+  );
+  assert.equal(planPriceLabel({ ...plans[0], monthlyGBP: 49 }), "£49/month");
+  const chatbotPlan = plans.find((plan) => plan.product === "chatbot")!;
+  assert.equal(planPriceLabel(chatbotPlan), "Early-access terms on request");
 });
 test("blog frontmatter, drafts and pagination validation", async () => {
   assert.throws(() =>
@@ -358,4 +435,44 @@ test("media names are readable and only site keys can be managed", () => {
     "team-photo.webp",
   );
   assert.equal(mediaDisplayName(`covers/${id}.webp`), `${id}.webp`);
+});
+test("queued articles are drafts, one a day, with working links", async () => {
+  const queue = await readBlogFiles(
+    path.join(process.cwd(), "content/blog-queue"),
+  );
+  const published = await readBlogFiles();
+  assert.ok(queue.length >= 20);
+  const day = 24 * 60 * 60 * 1000;
+  // Case studies live in the database, so list the ones these articles link to here.
+  const caseStudies = [
+    "easytrip-travel-website",
+    "advance-travel-and-tourism-travel-crm",
+  ];
+  for (const [index, article] of queue.entries()) {
+    assert.ok(article.draft && !article.sample, article.slug);
+    assert.ok(
+      !published.some((post) => post.slug === article.slug),
+      article.slug,
+    );
+    if (index > 0)
+      assert.equal(
+        Date.parse(article.date) - Date.parse(queue[index - 1].date),
+        day,
+        `${article.slug} should be dated the day after the previous article`,
+      );
+    await renderMarkdown(article.content);
+    for (const [, link] of article.content.matchAll(/\]\((\/[^)#]*)/g)) {
+      const [, section, slug] = link.split("/");
+      const earlier = queue.slice(0, index).map((post) => post.slug);
+      const valid =
+        (section === "blog" && earlier.includes(slug)) ||
+        (section === "products" &&
+          (productSlugs as readonly string[]).includes(slug)) ||
+        (section === "services" &&
+          services.some((service) => service.slug === slug)) ||
+        (section === "case-studies" && caseStudies.includes(slug)) ||
+        (["work", "contact", "quote"].includes(section) && slug === undefined);
+      assert.ok(valid, `${article.slug} links to ${link}`);
+    }
+  }
 });

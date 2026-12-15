@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
 import { services } from "@/content/services";
+import { products } from "@/content/products";
 import { taxonomySlug } from "@/content/blog/schema";
 import { getPosts } from "@/lib/blog";
 import { getCaseStudies } from "@/lib/case-studies";
@@ -14,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const pages = [
     "/",
+    "/products",
     "/services",
     "/work",
     "/blog",
@@ -29,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   return [
     ...pages.map((path) => ({ url: url(path) })),
+    ...products.map((product) => ({ url: url(`/products/${product.slug}`) })),
     ...services.map((service) => ({ url: url(`/services/${service.slug}`) })),
     ...posts.map((post) => ({
       url: url(`/blog/${post.slug}`),

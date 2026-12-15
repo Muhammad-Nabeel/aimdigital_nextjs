@@ -1,5 +1,6 @@
 import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { site, addressLine, navigation, legalNavigation } from "@/config/site";
+import { products } from "@/content/products";
 import { Container } from "@/components/section";
 import { getSiteSettings } from "@/lib/site-settings";
 import Link from "next/link";
@@ -10,7 +11,7 @@ export async function Footer() {
     <>
       <footer className="border-t border-border pb-28 pt-16 sm:pb-8">
         <Container>
-          <div className="grid gap-10 md:grid-cols-[2fr_1fr_1.5fr]">
+          <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1.5fr]">
             <div>
               <Link
                 href="/"
@@ -53,6 +54,20 @@ export async function Footer() {
                 </a>
               </div>
             </div>
+            <nav aria-label="Products" className="flex flex-col gap-3">
+              <p className="font-semibold">Products</p>
+              {products.map((product) => (
+                <Link key={product.slug} href={`/products/${product.slug}`}>
+                  {product.name}
+                  {product.status === "early-access" && (
+                    <span className="text-muted-foreground">
+                      {" "}
+                      (early access)
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </nav>
             <nav aria-label="Footer navigation" className="flex flex-col gap-3">
               {navigation.map((item) => (
                 <Link key={item.label} href={item.href}>

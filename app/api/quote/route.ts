@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const settings = mailSettings();
+  const settings = await mailSettings();
   if (!settings) return failed();
 
   try {
@@ -61,8 +61,8 @@ export async function POST(request: Request) {
       replyTo: quote.email,
       subject: `Quote request: ${quote.service} — ${quote.name}`,
       text: quoteMessage(quote),
-      // A retried submission keeps its request ID, so a duplicate shares this Message-ID.
-      messageId: `<quote-${quote.requestId}@${settings.from.split("@")[1]}>`,
+      // A retried submission keeps its request ID, so Resend sends it only once.
+      idempotencyKey: `quote-${quote.requestId}`,
     });
     if (!sent) return failed();
     return Response.json({ success: true });

@@ -1,0 +1,78 @@
+---
+{
+  "title": "How should branch and department permissions work in a travel CRM?",
+  "slug": "travel-crm-branch-permissions",
+  "description": "As an agency grows, not everyone should see or change everything. Branches, departments and per-user rights keep each person to the work they do. Here is how we set it up for Advance Travel and Tourism.",
+  "date": "2027-01-04",
+  "author": "aim-digital",
+  "category": "Travel CRM",
+  "tags": ["case-study", "travel", "travel-crm", "permissions"],
+  "coverImage": "/brand/software-concept.svg",
+  "coverAlt": "Illustrative branch and permission settings; not client data",
+  "faq":
+    [
+      {
+        "question": "Can an owner see every branch?",
+        "answer": "Yes. Admins can see every branch and its reports, while staff who aren't admins see only their own branch's records.",
+      },
+      {
+        "question": "What if one person needs extra access?",
+        "answer": "Department defaults can be changed for an individual user, so you can grant one extra right without changing it for the whole department.",
+      },
+    ],
+  "keyTakeaways":
+    [
+      "Branches keep each office's records separate, while admins see the whole agency.",
+      "Departments set sensible default rights for groups of staff.",
+      "Per-user changes handle exceptions without weakening everyone's access.",
+    ],
+  "relatedServices": ["saas-development"],
+  "draft": true,
+  "sample": false,
+}
+---
+
+Permissions in a travel CRM should follow how your agency is organised: by branch, by department and then by person. Each user belongs to a branch, departments set default rights for their staff, and individual users can be given more or less access where needed. Owners and admins see the whole agency, while staff see what their job requires.
+
+## What problem do growing agencies face?
+
+When an agency has one office and a handful of staff, everyone sees everything, and that works. With several branches or separate sales and accounts teams, it causes problems:
+
+- Staff in one branch take or change another branch's leads.
+- Sales staff can see or edit accounts they shouldn't.
+- Owners can't easily compare branches because records are mixed together.
+- Nobody is sure who changed what.
+
+## What did we build for Advance Travel and Tourism?
+
+For [Advance Travel and Tourism](/case-studies/advance-travel-and-tourism-travel-crm), the CRM is organised into branches, departments and users. Each department sets default rights, which can be changed for each user. Approval rights are set for each type of transaction, and approving your own entries is a separate right.
+
+Across our travel CRM, each user belongs to one branch, and staff who aren't admins see only their own branch's records. Admins see every branch and its reports.
+
+## How should you set up permissions?
+
+### Start with branches
+
+Put each user in the branch where they work. This keeps leads, sales and reports separated by office, and lets you compare branch performance fairly.
+
+### Define departments
+
+Group staff by what they do, such as sales, ticketing or accounts, and give each department the rights it needs by default.
+
+### Handle exceptions per user
+
+A senior agent might need to approve quotations. A branch manager might need to see branch reports. Grant these to the individual rather than the whole department.
+
+### Separate recording from approving
+
+The person who records a receipt shouldn't normally approve it. Keeping these rights separate is one of the simplest financial controls you can have, as we explained in [how a travel agency can control cash and receipts](/blog/controlling-receipts-in-a-travel-agency).
+
+## How do you keep permissions tidy over time?
+
+Review user rights every few months and whenever someone changes role. Remove access on the day someone leaves. Use the edit log and activity audit trail to see who changed what if questions arise.
+
+## Is this only for large agencies?
+
+No. Even a two-branch agency benefits from separating records and setting clear approval rights. It is easier to set up permissions early than to untangle them later.
+
+See how branches and roles work in our [travel CRM](/products/travel-crm).

@@ -22,16 +22,10 @@ const request = (body: unknown = valid, origin = "https://example.com") =>
     headers: { origin, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-const smtpKeys = [
-  "SMTP_HOST",
-  "SMTP_PORT",
-  "SMTP_USER",
-  "SMTP_PASSWORD",
-  "CONTACT_FROM_EMAIL",
-] as const;
+const mailKeys = ["RESEND_API_KEY", "RESEND_FROM_EMAIL"] as const;
 
 test("quote submissions validate requests and only confirm accepted email", async () => {
-  const oldEnv = smtpKeys.map((key) => process.env[key]);
+  const oldEnv = mailKeys.map((key) => process.env[key]);
   const originalSend = mailer.send;
   let sent = 0;
   let accepted = true;
@@ -49,19 +43,14 @@ test("quote submissions validate requests and only confirm accepted email", asyn
     assert.ok(mail.text.includes(valid.budget));
     assert.ok(mail.text.includes(valid.timeline));
     assert.ok(mail.text.includes(valid.company));
-    assert.equal(
-      mail.messageId,
-      `<quote-${valid.requestId}@aimdigitallimited.co.uk>`,
-    );
+    assert.equal(mail.idempotencyKey, `quote-${valid.requestId}`);
     return accepted;
   };
   try {
-    for (const key of smtpKeys) delete process.env[key];
-    assert.equal((await POST(request())).status, 503);
-    process.env.SMTP_USER = "support@aimdigitallimited.co.uk";
+    for (const key of mailKeys) delete process.env[key];
     assert.equal((await POST(request())).status, 503);
     assert.equal(sent, 0);
-    process.env.SMTP_PASSWORD = "app-password";
+    process.env.RESEND_API_KEY = "re_test_key_123456";
     assert.equal(
       (await POST(request(valid, "https://other.example"))).status,
       403,
@@ -87,19 +76,12 @@ test("quote submissions validate requests and only confirm accepted email", asyn
     assert.equal(ok.status, 200);
     assert.deepEqual(await ok.json(), { success: true });
     assert.deepEqual(lastSettings, {
-      host: "smtppro.zoho.com",
-      port: 465,
-      user: "support@aimdigitallimited.co.uk",
-      pass: "app-password",
+      apiKey: "re_test_key_123456",
       from: "support@aimdigitallimited.co.uk",
     });
-    process.env.SMTP_HOST = "smtp.zoho.com";
-    process.env.SMTP_PORT = "587";
-    process.env.CONTACT_FROM_EMAIL = "hello@aimdigitallimited.co.uk";
+    process.env.RESEND_FROM_EMAIL = "website@aimdigitallimited.co.uk";
     assert.equal((await POST(request())).status, 200);
-    assert.equal(lastSettings?.host, "smtp.zoho.com");
-    assert.equal(lastSettings?.port, 587);
-    assert.equal(lastSettings?.from, "hello@aimdigitallimited.co.uk");
+    assert.equal(lastSettings?.from, "website@aimdigitallimited.co.uk");
     accepted = false;
     assert.equal((await POST(request())).status, 503);
     mailer.send = async () => {
@@ -108,7 +90,7 @@ test("quote submissions validate requests and only confirm accepted email", asyn
     assert.equal((await POST(request())).status, 503);
   } finally {
     mailer.send = originalSend;
-    smtpKeys.forEach((key, index) => {
+    mailKeys.forEach((key, index) => {
       if (oldEnv[index] === undefined) delete process.env[key];
       else process.env[key] = oldEnv[index];
     });

@@ -438,8 +438,8 @@ T1, T2, T3, T8, C1, C2.
 
 Q1 and Q2 were answered on 13 December 2026, so `/products/travel-websites` and the feature lists in `content/products.ts` can start now.
 
-1. `content/problems.ts`, `content/products.ts` and `content/pricing.ts`, with zod schemas and placeholder prices (PD1)
-2. `ProblemCard` and `ProductCard` (PD2), the `/products` page (PD3), then the shared `ProductPage` template at `app/products/[slug]/page.tsx` (PD4)
+1. ✅ `content/problems.ts`, `content/products.ts` and `content/pricing.ts`, with zod schemas and placeholder prices (PD1). Built 13 Dec 2026.
+2. ✅ `ProblemCard` and `ProductCard` (PD2), the `/products` page (PD3), then the shared `ProductPage` template at `app/products/[slug]/page.tsx` (PD4). Built 13 Dec 2026; see the build notes in §15.8.
 3. `/pricing`
 4. `/demo` and `/api/demo`, with T4 and the problem field (PD6)
 5. The homepage rewrite (§5.1), the navigation change (§4.2), C5, C6, PD5 and PD7
@@ -726,6 +726,13 @@ export const problemSchema = z.object({
 ### 15.8 Tickets
 
 PD1–PD5 resolve F1 and part of F2, so they are P0.
+
+**Built 13 Dec 2026: PD1–PD4 and PD7, plus "Products" in the navigation, the footer "Products" column and the sitemap entries (part of PD5).** Build notes:
+
+- **CTAs: "See it live" (owner decision, 13 Dec 2026).** The CRM and website pages, and `/products`, don't ask visitors to book a demo. They ask for an email address, and our team replies with a direct link to the demo CRM or website. The form (`components/products/demo-link-form.tsx`) posts to `/api/demo-link`, which emails support@ only, with the visitor as Reply-To. The site never emails the visitor. It uses the quote form's checks: same origin, a honeypot field and a request ID. Website email is sent through Resend (owner decision, 13 Dec 2026), replacing Zoho SMTP; replies still land in the Zoho inbox. The Resend API key and "Send from" address are managed in `/admin/settings` → Email, which has a "Send test email" button. They're stored as row 2 of `site_settings`, so no migration is needed, and the key is never sent back to the browser. `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are the fallback. The sending domain must be verified in Resend. The privacy policy now names Resend. The chatbot keeps "Join early access", which uses `demoUrl` in `config/site.ts` (`site.bookingUrl`: `/contact` unless `NEXT_PUBLIC_BOOKING_URL` is set). The site-wide header and mobile bar still say "Request a quote" until the §4.2 header change.
+- **Draft content.** The problems (Q14), the plan names and inclusions in `content/pricing.ts` (Q5) and the Travel FAQs (§5.6) are drafts for the owner to approve before launch. Every price is `null` and shows "Price on request".
+- **Left off on purpose.** CRM accounting (Q11), screenshots (no real images yet), and FAQs on data hosting, setup time, contracts and support (Q3, Q5). The chatbot page describes plans only and shows no founding offer (Q4, Q13).
+- **Still to do in PD5.** The homepage problems section and product cards (`homepage: true` is set on PB1, PB2, PB4 and PB8), and the rest of the §4.2 navigation once `/pricing` and `/demo` exist.
 
 | ID      | Sev | Task                                                                                                                                                 | Files                                                            | Acceptance criteria                                                                                                                                                                                                                                                                                                           |
 | ------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -81,6 +81,11 @@ export default function PrivacyPage() {
           the United States under safeguards approved for UK data transfers.
         </li>
         <li>
+          <strong>Resend</strong>, which delivers the quote and demo requests
+          sent from this website to our inbox. Resend may process data in the
+          United States under safeguards approved for UK data transfers.
+        </li>
+        <li>
           <strong>Our website hosting and database providers</strong>, which
           store and serve the website.
         </li>
