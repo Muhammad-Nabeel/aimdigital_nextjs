@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Hero } from "@/components/home/hero";
 import { LogoCloud } from "@/components/home/logo-cloud";
-import { Pricing } from "@/components/home/pricing";
 import { Section, SectionHeading } from "@/components/section";
 import { ProductCard, ServiceCard, ProjectCard } from "@/components/cards";
 import { FAQAccordion } from "@/components/faq-accordion";
@@ -83,7 +82,6 @@ export default async function Home() {
           ))}
         </div>
       </Section>
-      <Pricing />
       <Section id="work">
         <Link
           href="/work"
