@@ -16,7 +16,7 @@ export type MediaItem = {
 };
 
 // Which articles and case studies, drafts included, use each image as their cover, and
-// whether it is the site logo.
+// whether it is the site logo or the homepage image.
 export async function mediaUsage() {
   const [posts, studies, settings] = await Promise.all([
     listPosts(true),
@@ -46,6 +46,11 @@ export async function mediaUsage() {
   });
   add(settings.logoDark ?? undefined, {
     title: "Site logo (dark theme)",
+    href: "/admin/settings",
+    kind: "Setting",
+  });
+  add(settings.heroImage ?? undefined, {
+    title: "Homepage image",
     href: "/admin/settings",
     kind: "Setting",
   });

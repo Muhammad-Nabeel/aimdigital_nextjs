@@ -1,10 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Check, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { Container } from "@/components/section";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
 import { TrustpilotReviews } from "@/components/home/trustpilot-reviews";
-export function Hero() {
+import { HeroVisual } from "@/components/home/hero-visual";
+import { seeItLiveId } from "@/components/products/product-cta";
+import { getProduct } from "@/content/products";
+import { getSiteSettings } from "@/lib/site-settings";
+export async function Hero() {
+  // The screenshot is chosen in /admin/settings and served from R2.
+  const { heroImage } = await getSiteSettings();
+  const crm = getProduct("travel-crm");
   return (
     <section className="hero-grid relative overflow-hidden border-b border-border">
       <Container className="relative grid items-center gap-14 py-20 lg:grid-cols-[1.15fr_1fr] lg:py-28">
@@ -48,53 +56,44 @@ export function Hero() {
           </p>
           <TrustpilotReviews />
         </div>
-        <div
-          className="relative mx-auto w-full max-w-lg"
-          aria-label="Illustration of connected digital services"
-        >
-          <div className="orb-glow absolute inset-8 rounded-full" />
-          <div className="relative rounded-3xl border border-border bg-card p-6 shadow-2xl shadow-primary/10 sm:p-8">
-            <div className="flex items-center justify-between border-b border-border pb-5">
-              <div className="flex gap-1.5">
-                <span className="size-2 rounded-full bg-primary" />
-                <span className="size-2 rounded-full bg-border" />
-                <span className="size-2 rounded-full bg-border" />
-              </div>
-              <span className="font-mono text-[10px] tracking-widest text-muted-foreground">
-                YOUR DIGITAL ECOSYSTEM
-              </span>
-            </div>
-            <div className="flex justify-center py-10">
-              <div className="flex size-36 items-center justify-center rounded-[2rem] border border-primary/30 bg-primary/10 text-4xl font-bold tracking-tighter text-primary">
-                AIM<span className="text-foreground">.</span>
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              {["Build", "Connect", "Grow"].map((label, i) => (
-                <div
-                  key={label}
-                  className="rounded-xl border border-border bg-background px-2 py-5 text-center"
-                >
-                  <p className="font-mono text-xs text-primary">0{i + 1}</p>
-                  <p className="mt-2 text-sm font-semibold">{label}</p>
+        <figure className="relative mx-auto w-full max-w-xl">
+          {heroImage ? (
+            <div className="relative">
+              <div className="orb-glow absolute inset-8 rounded-full" />
+              <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-primary/10">
+                <div className="flex items-center gap-1.5 border-b border-border px-4 py-3">
+                  <span className="size-2 rounded-full bg-primary" />
+                  <span className="size-2 rounded-full bg-border" />
+                  <span className="size-2 rounded-full bg-border" />
+                  <span className="ml-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                    {crm?.name} · demo
+                  </span>
                 </div>
-              ))}
+                <div className="relative aspect-[16/10] bg-muted">
+                  <Image
+                    src={heroImage}
+                    alt="The Travel CRM dashboard: leads, follow-ups, balances and reminders"
+                    fill
+                    preload
+                    sizes="(min-width: 1024px) 576px, 100vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+              </div>
             </div>
-            <div className="mt-5 flex items-center gap-3 rounded-xl bg-muted px-4 py-4">
-              <Sparkles className="size-5 shrink-0 text-primary" />
-              <p className="text-sm">
-                <span className="font-semibold">AI-assisted. Human-led.</span>
-                <br />
-                <span className="text-xs text-muted-foreground">
-                  Technology with a business purpose.
-                </span>
-              </p>
-            </div>
-          </div>
-          <p className="mt-4 text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Strategy → Experience → Technology → Growth
-          </p>
-        </div>
+          ) : (
+            <HeroVisual />
+          )}
+          <figcaption className="relative mt-5 text-center">
+            <p className="font-semibold">{crm?.tagline}</p>
+            <Link
+              href={`/products/travel-crm#${seeItLiveId}`}
+              className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary"
+            >
+              See the Travel CRM live <ArrowUpRight className="size-4" />
+            </Link>
+          </figcaption>
+        </figure>
       </Container>
     </section>
   );

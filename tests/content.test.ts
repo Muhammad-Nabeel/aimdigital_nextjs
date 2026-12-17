@@ -16,6 +16,7 @@ import { pageNumber } from "../lib/blog";
 import { readBlogFiles } from "../lib/blog-files";
 import { renderMarkdown } from "../lib/mdx";
 import { caseStudySchema } from "../lib/case-studies";
+import { siteSettingsSchema } from "../lib/site-settings";
 import sharp from "sharp";
 import {
   checkUploadedImage,
@@ -475,4 +476,25 @@ test("queued articles are drafts, one a day, with working links", async () => {
       assert.ok(valid, `${article.slug} links to ${link}`);
     }
   }
+});
+
+test("the homepage image setting is optional and only takes our own images", () => {
+  // Settings saved before the homepage image existed still load.
+  assert.deepEqual(siteSettingsSchema.parse({ logo: null, logoDark: null }), {
+    logo: null,
+    logoDark: null,
+    heroImage: null,
+  });
+  const uploaded =
+    "https://media.aimdigitallimited.co.uk/covers/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b/travel-crm-dashboard.webp";
+  assert.equal(
+    siteSettingsSchema.parse({ logo: null, heroImage: uploaded }).heroImage,
+    uploaded,
+  );
+  assert.throws(() =>
+    siteSettingsSchema.parse({
+      logo: null,
+      heroImage: "https://example.com/dashboard.png",
+    }),
+  );
 });

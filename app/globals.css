@@ -216,3 +216,13 @@
     margin: 1.5rem 0;
   }
 }
+/* Floating callouts on the homepage hero visual; used through motion-safe: only. */
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
