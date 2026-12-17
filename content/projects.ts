@@ -1,15 +1,10 @@
 import { z } from "zod";
-import { clients } from "@/content/testimonials";
 import { services } from "@/content/services";
 
 export const projectSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
-  clientName: z
-    .string()
-    .refine(
-      (name) => clients.some((client) => client.name === name),
-      "Unknown client",
-    ),
+  // Must match a client's name in /admin/clients, which supplies the logo and website.
+  clientName: z.string().min(1),
   title: z.string().min(1),
   category: z.string().min(1),
   description: z.string().min(1),

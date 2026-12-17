@@ -17,6 +17,7 @@ import { readBlogFiles } from "../lib/blog-files";
 import { renderMarkdown } from "../lib/mdx";
 import { caseStudySchema } from "../lib/case-studies";
 import { siteSettingsSchema } from "../lib/site-settings";
+import { clientSchema, testimonialSchema } from "../lib/clients";
 import sharp from "sharp";
 import {
   checkUploadedImage,
@@ -496,5 +497,54 @@ test("the homepage image setting is optional and only takes our own images", () 
       logo: null,
       heroImage: "https://example.com/dashboard.png",
     }),
+  );
+});
+
+test("client and testimonial fields are validated before saving", () => {
+  const client = {
+    name: "EasyTrip",
+    website: "https://easytrip.com.pk",
+    logo: "/clients/easytrip.webp",
+    logoAlt: "EasyTrip logo",
+    logoPadded: false,
+    showLogo: true,
+  };
+  assert.ok(clientSchema.safeParse(client).success);
+  for (const logo of [
+    "/clients/../secret",
+    "/public/clients/easytrip.webp",
+    "https://example.com/logo.png",
+  ])
+    assert.equal(clientSchema.safeParse({ ...client, logo }).success, false);
+  assert.equal(
+    clientSchema.safeParse({ ...client, website: "javascript:alert(1)" })
+      .success,
+    false,
+  );
+  assert.equal(
+    clientSchema.safeParse({ ...client, name: "  " }).success,
+    false,
+  );
+  const testimonial = {
+    title: "Amazing Designs and Quality Work!",
+    name: null,
+    role: "Director",
+    company: "Faremakers",
+    quote: "Great work.",
+    verifiedUrl: null,
+    clientId: null,
+    published: true,
+  };
+  assert.ok(testimonialSchema.safeParse(testimonial).success);
+  assert.equal(
+    testimonialSchema.safeParse({ ...testimonial, quote: "" }).success,
+    false,
+  );
+  assert.equal(
+    testimonialSchema.safeParse({
+      ...testimonial,
+      verifiedUrl: "javascript:alert(1)",
+    }).success,
+    false,
   );
 });

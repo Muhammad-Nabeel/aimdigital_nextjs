@@ -1,6 +1,7 @@
 import "server-only";
 import { listPosts } from "@/lib/blog-store";
 import { listCaseStudies } from "@/lib/case-studies";
+import { listClients } from "@/lib/clients";
 import { mediaDisplayName } from "@/lib/media";
 import { listMedia } from "@/lib/media-storage";
 import { findSiteSettings } from "@/lib/site-settings";
@@ -16,12 +17,13 @@ export type MediaItem = {
 };
 
 // Which articles and case studies, drafts included, use each image as their cover, and
-// whether it is the site logo or the homepage image.
+// whether it is the site logo, the homepage image or a client logo.
 export async function mediaUsage() {
-  const [posts, studies, settings] = await Promise.all([
+  const [posts, studies, settings, clients] = await Promise.all([
     listPosts(true),
     listCaseStudies(true),
     findSiteSettings(),
+    listClients(),
   ]);
   const usage = new Map<string, MediaUse[]>();
   const add = (url: string | undefined, use: MediaUse) => {
@@ -54,6 +56,12 @@ export async function mediaUsage() {
     href: "/admin/settings",
     kind: "Setting",
   });
+  for (const client of clients)
+    add(client.logo, {
+      title: `${client.name} logo`,
+      href: `/admin/clients/${client.id}`,
+      kind: "Client",
+    });
   return usage;
 }
 

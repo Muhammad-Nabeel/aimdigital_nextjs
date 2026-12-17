@@ -80,3 +80,48 @@ model AdminRateLimit {
 
   @@map("admin_rate_limits")
 }
+
+// Clients shown in "Businesses we've worked with", managed in /admin/clients. Projects
+// (content/projects.ts) and case studies find a client's logo and website by its name.
+model Client {
+  id           String        @id @db.Uuid
+  name         String        @unique
+  website      String
+  // /clients/<file> (built in) or an uploaded image (lib/media.ts).
+  logo         String
+  logoAlt      String        @map("logo_alt")
+  // Square logos with wide margins are shown larger so they read at the same size.
+  logoPadded   Boolean       @default(false) @map("logo_padded")
+  // The client agreed to their logo being shown; otherwise only the name appears.
+  showLogo     Boolean       @map("show_logo")
+  position     Int
+  createdAt    DateTime      @map("created_at")
+  modifiedAt   DateTime      @map("modified_at")
+  version      Int           @default(1)
+  testimonials Testimonial[]
+
+  @@map("clients")
+}
+
+// Client testimonials under the client logos on the homepage, managed in /admin/testimonials.
+model Testimonial {
+  id          String   @id @db.Uuid
+  title       String
+  // Null when the client prefers to be credited by role only.
+  name        String?
+  role        String
+  company     String
+  quote       String
+  verifiedUrl String?  @map("verified_url")
+  // Shows this client's logo with the testimonial (when the logo is allowed).
+  clientId    String?  @map("client_id") @db.Uuid
+  client      Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  published   Boolean
+  position    Int
+  createdAt   DateTime @map("created_at")
+  modifiedAt  DateTime @map("modified_at")
+  version     Int      @default(1)
+
+  @@index([clientId])
+  @@map("testimonials")
+}

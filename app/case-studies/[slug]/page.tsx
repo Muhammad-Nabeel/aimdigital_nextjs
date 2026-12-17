@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCaseStudy } from "@/lib/case-studies";
 import { renderMarkdown } from "@/lib/mdx";
-import { clients } from "@/content/testimonials";
+import { findPublicClient } from "@/lib/clients";
 import { services } from "@/content/services";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -50,8 +50,7 @@ export default async function CaseStudyPage({
   const study = await studyFrom(params);
   const rendered = await renderMarkdown(study.content);
   const website =
-    study.clientWebsite ??
-    clients.find((client) => client.name === study.client)?.website;
+    study.clientWebsite ?? (await findPublicClient(study.client))?.website;
   const related = services.filter((service) =>
     study.services.includes(service.slug),
   );

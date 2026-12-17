@@ -10,7 +10,7 @@ import { site } from "@/config/site";
 import { products } from "@/content/products";
 import { services } from "@/content/services";
 import { projects } from "@/content/projects";
-import { stats } from "@/content/testimonials";
+import { getClientDirectory } from "@/lib/clients";
 import { faqs } from "@/content/faqs";
 import { getPosts } from "@/lib/blog";
 import { PostCard } from "@/components/blog/post-card";
@@ -50,6 +50,15 @@ const homeServices = services.filter(
 );
 export default async function Home() {
   const posts = (await getPosts()).slice(0, 3);
+  const { clients } = await getClientDirectory();
+  const stats = [
+    { label: "Years of experience", value: "2.5" },
+    // Every client in /admin/clients, including those whose logo isn't shown.
+    ...(clients.length
+      ? [{ label: "Clients supported", value: String(clients.length) }]
+      : []),
+    { label: "Projects delivered", value: "10+" },
+  ];
   return (
     <>
       <Hero />

@@ -10,5 +10,11 @@ export default async function EditCaseStudyPage({
 }) {
   const study = await findCaseStudyById((await params).id);
   if (!study) notFound();
-  return <CaseStudyEditor key={study.id} study={study} {...caseStudyOptions} />;
+  return (
+    <CaseStudyEditor
+      key={study.id}
+      study={study}
+      {...await caseStudyOptions()}
+    />
+  );
 }

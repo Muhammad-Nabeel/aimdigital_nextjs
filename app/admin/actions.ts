@@ -6,6 +6,7 @@ import { z } from "zod";
 import { checkCredentials, createSession, destroySession, requireAdmin, setupAdmin, takeAttempt } from "@/lib/admin/auth";
 import { deletePost, findPostById, savePost } from "@/lib/blog-store";
 import { deleteCaseStudy, findCaseStudyById, saveCaseStudy } from "@/lib/case-studies";
+import { clientsTag, deleteClient, deleteTestimonial, findClientById, findTestimonialById, moveEntry, saveClient, saveTestimonial } from "@/lib/clients";
 import { listMediaItems, mediaUsage } from "@/lib/admin/media";
 import { mediaKeyPattern } from "@/lib/media";
 import { deleteMedia, isStorageConfigured, mediaUrl } from "@/lib/media-storage";
@@ -113,6 +114,81 @@ export async function deleteCaseStudyAction(input: unknown) {
     return { success: true };
   } catch {
     return { error: "The case study changed or could not be deleted. Refresh the list and try again." };
+  }
+}
+
+// Client logos appear on the homepage, project cards and case studies: expire the cache and
+// re-render every route.
+function refreshClients() {
+  updateTag(clientsTag);
+  revalidatePath("/", "layout");
+}
+const deleteInput = z.object({ id: z.uuid(), version: z.number().int().positive() });
+
+export async function saveClientAction(input: unknown) {
+  await requireAdmin();
+  try {
+    const id = await saveClient(input);
+    const saved = await findClientById(id);
+    if (!saved) return { error: "The saved client could not be loaded. Refresh the page." };
+    refreshClients();
+    return { id, version: saved.version };
+  } catch (error) {
+    return saveError(error, "The client could not be saved. Your changes are still in the form. Please try again.");
+  }
+}
+
+export async function deleteClientAction(input: unknown) {
+  await requireAdmin();
+  const parsed = deleteInput.safeParse(input);
+  if (!parsed.success) return { error: "Invalid client. Refresh and try again." };
+  try {
+    await deleteClient(parsed.data.id, parsed.data.version);
+    refreshClients();
+    return { success: true };
+  } catch {
+    return { error: "The client changed or could not be deleted. Refresh the list and try again." };
+  }
+}
+
+export async function saveTestimonialAction(input: unknown) {
+  await requireAdmin();
+  try {
+    const id = await saveTestimonial(input);
+    const saved = await findTestimonialById(id);
+    if (!saved) return { error: "The saved testimonial could not be loaded. Refresh the page." };
+    refreshClients();
+    return { id, version: saved.version };
+  } catch (error) {
+    return saveError(error, "The testimonial could not be saved. Your changes are still in the form. Please try again.");
+  }
+}
+
+export async function deleteTestimonialAction(input: unknown) {
+  await requireAdmin();
+  const parsed = deleteInput.safeParse(input);
+  if (!parsed.success) return { error: "Invalid testimonial. Refresh and try again." };
+  try {
+    await deleteTestimonial(parsed.data.id, parsed.data.version);
+    refreshClients();
+    return { success: true };
+  } catch {
+    return { error: "The testimonial changed or could not be deleted. Refresh the list and try again." };
+  }
+}
+
+// Moves a client or testimonial one place up or down in the order the site shows them.
+export async function moveEntryAction(input: unknown) {
+  await requireAdmin();
+  const parsed = z.object({ kind: z.enum(["client", "testimonial"]), id: z.uuid(), direction: z.enum(["up", "down"]) }).safeParse(input);
+  if (!parsed.success) return { error: "Invalid entry. Refresh and try again." };
+  try {
+    await moveEntry(parsed.data.kind, parsed.data.id, parsed.data.direction);
+    refreshClients();
+    return { success: true };
+  } catch (error) {
+    console.error("Reordering failed", error);
+    return { error: "The order couldn't be changed. Refresh the list and try again." };
   }
 }
 

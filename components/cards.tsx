@@ -21,7 +21,7 @@ import type { Problem } from "@/content/problems";
 import { cn } from "@/lib/utils";
 
 import type { Project } from "@/content/projects";
-import { clients } from "@/content/testimonials";
+import { findPublicClient, type ClientLogo as Logo } from "@/lib/clients";
 import type { CaseStudy } from "@/lib/case-studies";
 import Link from "next/link";
 const icons = {
@@ -159,10 +159,8 @@ export function ProductCard({ product }: { product: Product }) {
     </article>
   );
 }
-export function ProjectCard({ project }: { project: Project }) {
-  const client = clients.find((entry) => entry.name === project.clientName);
-  if (!client)
-    throw new Error(`Missing client details for ${project.clientName}`);
+export async function ProjectCard({ project }: { project: Project }) {
+  const client = await findPublicClient(project.clientName);
   const statusLabels = {
     "client-project": "Client project",
     "in-progress": "In progress",
@@ -171,15 +169,21 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div className="bg-muted/50 p-6">
-        <a
-          href={client.website}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Visit ${client.name} website (opens in a new tab)`}
-          className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-        >
-          <ClientLogo name={client.name} />
-        </a>
+        {client ? (
+          <a
+            href={client.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Visit ${client.name} website (opens in a new tab)`}
+            className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          >
+            <LogoOrName name={client.name} logo={client.logo} size="lg" />
+          </a>
+        ) : (
+          <div className="flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white p-5">
+            <LogoOrName name={project.clientName} logo={null} size="lg" />
+          </div>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -221,28 +225,45 @@ export function ProjectCard({ project }: { project: Project }) {
     </article>
   );
 }
-// Logos appear only with the client's permission; otherwise the name is shown.
-export function ClientLogo({ name }: { name: string }) {
-  const client = clients.find((entry) => entry.name === name);
-  if (!client?.permissionConfirmed)
+// Logos appear only with the client's permission (set in /admin/clients); otherwise the name is shown.
+export async function ClientLogo({ name }: { name: string }) {
+  const client = await findPublicClient(name);
+  return <LogoOrName name={name} logo={client?.logo ?? null} size="lg" />;
+}
+// Uploaded logos have no known size, so they fill a fixed box and keep their shape.
+// `padded` logos (square, with wide margins) get a larger box that the card crops.
+export function LogoOrName({
+  name,
+  logo,
+  size,
+}: {
+  name: string;
+  logo: Logo | null;
+  size: "md" | "lg";
+}) {
+  if (!logo)
     return (
       <span className="text-center text-lg font-semibold text-slate-900">
         {name}
       </span>
     );
+  const box = logo.padded
+    ? size === "lg"
+      ? "h-52 w-52"
+      : "h-44 w-44"
+    : size === "lg"
+      ? "h-20 w-full"
+      : "h-16 w-full";
   return (
-    <Image
-      src={client.logo.src}
-      alt={client.logo.alt}
-      width={client.logo.width}
-      height={client.logo.height}
-      sizes="200px"
-      className={
-        client.logo.padded
-          ? "h-52 w-52 max-w-full shrink-0 object-contain"
-          : "max-h-20 w-auto max-w-full object-contain"
-      }
-    />
+    <span className={`relative block max-w-full shrink-0 ${box}`}>
+      <Image
+        src={logo.src}
+        alt={logo.alt}
+        fill
+        sizes={logo.padded ? "208px" : "(max-width: 640px) 160px, 240px"}
+        className="object-contain"
+      />
+    </span>
   );
 }
 export function CaseStudyCard({ study }: { study: CaseStudy }) {

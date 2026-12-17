@@ -31,7 +31,7 @@ npm start
 - `content/services.ts`: all eight services, icons, answer-first copy, scope, deliverables, process, comparisons and configurable quote/from pricing.
 - `config/site.ts` also holds the `aimdigitaluk` profile/feedback links and owner-reported eBay figures. See [the eBay showcase guide](docs/ebay-showcase.md) for dated screenshots and case-study evidence.
 - `content/projects.ts`: five owner-supplied real projects, with in-progress and director-experience attribution. See [the project content record](docs/project-content.md).
-- `content/testimonials.ts`: eight owner-confirmed clients in display order, per-client logo permission flags (logos show only when confirmed), empty verified reviews and TODO statistics. See [logo sources and the pricing update](docs/client-logos.md).
+- Clients and testimonials are managed in the admin at `/admin/clients` and `/admin/testimonials` (tables `clients` and `testimonials`, validated by `lib/clients.ts`). A client's logo shows only when "The client agreed to us showing their logo" is ticked; otherwise the name is shown. Testimonials stay hidden until published. Projects in `content/projects.ts` find their client's logo and website by `clientName`, so keep it the same as the client's name in the admin. See [logo sources](docs/client-logos.md).
 - `content/faqs.ts`: 31 FAQs across eight categories; `/faq` supports search and filtering.
 - `content/blog/*.mdx`: sample articles; `schema.ts` defines frontmatter and approved authors.
 - `lib/blog.ts`, `lib/frontmatter.ts`, `lib/mdx.tsx`: draft exclusion, schema validation and restricted Markdown rendering.
@@ -65,7 +65,7 @@ Category/tag indexes render on demand because they read pagination query paramet
 
 ## Case studies
 
-Case studies are written in the admin studio at `/admin/case-studies`, stored in the `case_studies` table and validated by `lib/case-studies.ts`. Public routes: `/case-studies` and `/case-studies/[slug]`; the latest three also appear on `/work`, and published studies are listed in the sitemap. Drafts and future-dated studies stay private. Bodies use the same restricted Markdown as the blog. Choosing a client from the list in `content/testimonials.ts` shows their logo when permission is confirmed; any other client shows as a name.
+Case studies are written in the admin studio at `/admin/case-studies`, stored in the `case_studies` table and validated by `lib/case-studies.ts`. Public routes: `/case-studies` and `/case-studies/[slug]`; the latest three also appear on `/work`, and published studies are listed in the sitemap. Drafts and future-dated studies stay private. Bodies use the same restricted Markdown as the blog. Choosing a client from `/admin/clients` shows their logo when it's allowed; any other client shows as a name.
 
 The table comes from the `20261211181250_case_studies` migration. Run `npm run db:deploy` against each database **before** deploying this code, otherwise `/work`, `/case-studies` and the sitemap return errors.
 
