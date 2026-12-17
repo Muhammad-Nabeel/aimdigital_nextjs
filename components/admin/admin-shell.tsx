@@ -10,11 +10,13 @@ import {
 } from "react";
 import {
   BriefcaseBusiness,
+  Building2,
   ChevronRight,
   ExternalLink,
   Images,
   LogOut,
   Menu,
+  MessageSquareQuote,
   NotebookPen,
   PanelLeftClose,
   PanelLeftOpen,
@@ -35,6 +37,12 @@ const navGroups: { title: string; links: NavLink[] }[] = [
         href: "/admin/case-studies",
         label: "Case studies",
         icon: BriefcaseBusiness,
+      },
+      { href: "/admin/clients", label: "Clients", icon: Building2 },
+      {
+        href: "/admin/testimonials",
+        label: "Testimonials",
+        icon: MessageSquareQuote,
       },
     ],
   },

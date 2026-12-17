@@ -12,6 +12,8 @@ export const siteSettingsSchema = z
     // The same logo with light lettering, shown in the dark theme. Without one, the dark theme
     // shows `logo` on a white box so dark lettering stays readable.
     logoDark: coverImageSchema.nullable().default(null),
+    // The product screenshot on the right of the homepage hero, or null to show only its caption.
+    heroImage: coverImageSchema.nullable().default(null),
   })
   .refine((settings) => settings.logo || !settings.logoDark, {
     message: "Choose the main logo before the dark-theme logo",
@@ -21,7 +23,7 @@ export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 
 export const siteSettingsTag = "site-settings";
 const rowId = 1;
-const defaults: SiteSettings = { logo: null, logoDark: null };
+const defaults: SiteSettings = { logo: null, logoDark: null, heroImage: null };
 
 // Uncached: the admin and the media library's in-use check need the stored value.
 export async function findSiteSettings(): Promise<SiteSettings> {
@@ -54,6 +56,7 @@ export async function saveSiteSettings(input: unknown) {
   const settings = siteSettingsSchema.parse(input);
   checkUploadedImage(settings.logo ?? undefined);
   checkUploadedImage(settings.logoDark ?? undefined);
+  checkUploadedImage(settings.heroImage ?? undefined);
   const modifiedAt = new Date();
   await getDatabase().siteSettings.upsert({
     where: { id: rowId },

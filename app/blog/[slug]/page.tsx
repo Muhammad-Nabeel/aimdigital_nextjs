@@ -15,6 +15,9 @@ import { PostCard } from "@/components/blog/post-card";
 import { FAQAccordion } from "@/components/faq-accordion";
 import { FAQSchema } from "@/components/faq-schema";
 import { CTABanner } from "@/components/cta-banner";
+import { organizationId } from "@/components/organization-schema";
+import { JsonLd } from "@/lib/schema/json-ld";
+import { openGraphDefaults, seoTitle } from "@/lib/seo";
 // Posts live in the database and change at runtime via /admin, so this route
 // renders per request (getPosts() calls connection()); unknown slugs 404 in postFrom.
 async function postFrom(params: Promise<{ slug: string }>) {
@@ -23,6 +26,9 @@ async function postFrom(params: Promise<{ slug: string }>) {
   if (!post) notFound();
   return post;
 }
+// Facebook, LinkedIn and X do not show SVG share images; those posts fall back
+// to the site's default image (openGraphDefaults).
+const isSvg = (src: string) => /\.svg($|\?)/i.test(src);
 export async function generateMetadata({
   params,
 }: {
@@ -30,16 +36,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const post = await postFrom(params);
   return {
-    title: post.title,
+    title: seoTitle(post.title),
     description: post.description,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
+      ...openGraphDefaults,
       type: "article",
+      url: `/blog/${post.slug}`,
       title: post.title,
       description: post.description,
       publishedTime: post.date,
       modifiedTime: post.updated,
-      images: [{ url: post.coverImage, alt: post.coverAlt }],
+      ...(!isSvg(post.coverImage) && {
+        images: [{ url: post.coverImage, alt: post.coverAlt }],
+      }),
     },
   };
 }
@@ -59,6 +69,26 @@ export default async function PostPage({
           { label: "Blog", href: "/blog" },
           { label: post.title, href: `/blog/${post.slug}` },
         ]}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: post.description,
+          datePublished: post.date,
+          dateModified: post.updated ?? post.date,
+          ...(!isSvg(post.coverImage) && {
+            image: new URL(post.coverImage, site.url).toString(),
+          }),
+          mainEntityOfPage: new URL(`/blog/${post.slug}`, site.url).toString(),
+          author: {
+            "@type": "Organization",
+            name: author.name,
+            url: author.url,
+          },
+          publisher: { "@id": organizationId },
+        }}
       />
       <header className="max-w-4xl">
         <Link

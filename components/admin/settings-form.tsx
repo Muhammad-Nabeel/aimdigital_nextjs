@@ -10,22 +10,24 @@ import type { SiteSettings } from "@/lib/site-settings";
 export function SettingsForm({ initial }: { initial: SiteSettings }) {
   const [logo, setLogo] = useState(initial.logo);
   const [logoDark, setLogoDark] = useState(initial.logoDark);
+  const [heroImage, setHeroImage] = useState(initial.heroImage);
   const [saved, setSaved] = useState(initial);
   const [message, setMessage] = useState<{ error?: string; saved?: string }>(
     {},
   );
   const [pending, startTransition] = useTransition();
-  const changed = logo !== saved.logo || logoDark !== saved.logoDark;
+  const changed =
+    logo !== saved.logo ||
+    logoDark !== saved.logoDark ||
+    heroImage !== saved.heroImage;
 
   function save() {
     setMessage({});
     startTransition(async () => {
-      const result = await saveSettingsAction({ logo, logoDark });
+      const result = await saveSettingsAction({ logo, logoDark, heroImage });
       if ("error" in result) return setMessage({ error: result.error });
-      setSaved({ logo, logoDark });
-      setMessage({
-        saved: "Saved. The header and footer on every page now use this logo.",
-      });
+      setSaved({ logo, logoDark, heroImage });
+      setMessage({ saved: "Saved. The site now uses these images." });
     });
   }
 
@@ -85,6 +87,22 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
           />
         </fieldset>
       )}
+      <div className="border-t border-border pt-8">
+        <h2 className="text-lg font-semibold">Homepage image</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          The product screenshot on the right of the homepage, under the Travel
+          CRM caption. Use a wide image (16:10); the top is kept if it&apos;s
+          cropped.
+        </p>
+      </div>
+      <fieldset className="space-y-3">
+        <legend className="sr-only">Homepage image</legend>
+        <CoverPicker
+          value={heroImage ?? undefined}
+          onChange={(src) => setHeroImage(src ?? null)}
+          optional
+        />
+      </fieldset>
       {message.error && (
         <p
           role="alert"
@@ -102,7 +120,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         </p>
       )}
       <Button type="submit" disabled={pending || !changed}>
-        {pending ? "Saving…" : "Save logo"}
+        {pending ? "Saving…" : "Save images"}
       </Button>
     </form>
   );

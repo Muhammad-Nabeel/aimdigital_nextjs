@@ -5,3 +5,4 @@ export const coverLibrary = [
   "/brand/commerce-concept.svg",
   "/brand/aim-digital.webp",
 ];
+

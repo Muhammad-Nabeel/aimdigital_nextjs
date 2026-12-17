@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Hero } from "@/components/home/hero";
@@ -11,15 +10,18 @@ import { site } from "@/config/site";
 import { products } from "@/content/products";
 import { services } from "@/content/services";
 import { projects } from "@/content/projects";
-import { stats } from "@/content/testimonials";
+import { getClientDirectory } from "@/lib/clients";
 import { faqs } from "@/content/faqs";
 import { getPosts } from "@/lib/blog";
 import { PostCard } from "@/components/blog/post-card";
 import { Leadership } from "@/components/home/leadership";
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+import { pageMetadata } from "@/lib/seo";
+export const metadata = pageMetadata({
   title: "AIM Digital | Travel CRM & Websites for UK Travel Agencies",
-};
+  description:
+    "A custom travel CRM and booking websites for UK travel agencies, set up around how you work. Plus websites, software and online stores for any business.",
+  path: "/",
+});
 const process = [
   {
     title: "Discover",
@@ -48,6 +50,15 @@ const homeServices = services.filter(
 );
 export default async function Home() {
   const posts = (await getPosts()).slice(0, 3);
+  const { clients } = await getClientDirectory();
+  const stats = [
+    { label: "Years of experience", value: "2.5" },
+    // Every client in /admin/clients, including those whose logo isn't shown.
+    ...(clients.length
+      ? [{ label: "Clients supported", value: String(clients.length) }]
+      : []),
+    { label: "Projects delivered", value: "10+" },
+  ];
   return (
     <>
       <Hero />

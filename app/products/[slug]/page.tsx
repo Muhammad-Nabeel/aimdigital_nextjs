@@ -17,6 +17,7 @@ import { plans } from "@/content/pricing";
 import { problems } from "@/content/problems";
 import { getProduct, products, type ProductFeature } from "@/content/products";
 import { projects } from "@/content/projects";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -34,11 +35,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const product = await loadProduct(params);
-  return {
+  return pageMetadata({
     title: product.title,
     description: product.description,
-    alternates: { canonical: `/products/${product.slug}` },
-  };
+    path: `/products/${product.slug}`,
+  });
 }
 
 function FeatureItem({ feature }: { feature: ProductFeature }) {

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCaseStudy } from "@/lib/case-studies";
 import { renderMarkdown } from "@/lib/mdx";
-import { clients } from "@/content/testimonials";
+import { findPublicClient } from "@/lib/clients";
 import { services } from "@/content/services";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ClientLogo } from "@/components/cards";
 import { CTABanner } from "@/components/cta-banner";
 import { buttonVariants } from "@/components/ui/button";
+import { openGraphDefaults, seoTitle } from "@/lib/seo";
 // Case studies are edited in /admin, so this route renders per request
 // (getCaseStudies() calls connection()); unknown slugs 404 in studyFrom.
 async function studyFrom(params: Promise<{ slug: string }>) {
@@ -25,11 +26,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const study = await studyFrom(params);
   return {
-    title: study.title,
+    title: seoTitle(study.title),
     description: study.summary,
     alternates: { canonical: `/case-studies/${study.slug}` },
     openGraph: {
+      ...openGraphDefaults,
       type: "article",
+      url: `/case-studies/${study.slug}`,
       title: study.title,
       description: study.summary,
       publishedTime: study.date,
@@ -47,8 +50,7 @@ export default async function CaseStudyPage({
   const study = await studyFrom(params);
   const rendered = await renderMarkdown(study.content);
   const website =
-    study.clientWebsite ??
-    clients.find((client) => client.name === study.client)?.website;
+    study.clientWebsite ?? (await findPublicClient(study.client))?.website;
   const related = services.filter((service) =>
     study.services.includes(service.slug),
   );

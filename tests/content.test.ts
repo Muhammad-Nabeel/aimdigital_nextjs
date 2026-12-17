@@ -16,6 +16,8 @@ import { pageNumber } from "../lib/blog";
 import { readBlogFiles } from "../lib/blog-files";
 import { renderMarkdown } from "../lib/mdx";
 import { caseStudySchema } from "../lib/case-studies";
+import { siteSettingsSchema } from "../lib/site-settings";
+import { clientSchema, testimonialSchema } from "../lib/clients";
 import sharp from "sharp";
 import {
   checkUploadedImage,
@@ -475,4 +477,74 @@ test("queued articles are drafts, one a day, with working links", async () => {
       assert.ok(valid, `${article.slug} links to ${link}`);
     }
   }
+});
+
+test("the homepage image setting is optional and only takes our own images", () => {
+  // Settings saved before the homepage image existed still load.
+  assert.deepEqual(siteSettingsSchema.parse({ logo: null, logoDark: null }), {
+    logo: null,
+    logoDark: null,
+    heroImage: null,
+  });
+  const uploaded =
+    "https://media.aimdigitallimited.co.uk/covers/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b/travel-crm-dashboard.webp";
+  assert.equal(
+    siteSettingsSchema.parse({ logo: null, heroImage: uploaded }).heroImage,
+    uploaded,
+  );
+  assert.throws(() =>
+    siteSettingsSchema.parse({
+      logo: null,
+      heroImage: "https://example.com/dashboard.png",
+    }),
+  );
+});
+
+test("client and testimonial fields are validated before saving", () => {
+  const client = {
+    name: "EasyTrip",
+    website: "https://easytrip.com.pk",
+    logo: "/clients/easytrip.webp",
+    logoAlt: "EasyTrip logo",
+    logoPadded: false,
+    showLogo: true,
+  };
+  assert.ok(clientSchema.safeParse(client).success);
+  for (const logo of [
+    "/clients/../secret",
+    "/public/clients/easytrip.webp",
+    "https://example.com/logo.png",
+  ])
+    assert.equal(clientSchema.safeParse({ ...client, logo }).success, false);
+  assert.equal(
+    clientSchema.safeParse({ ...client, website: "javascript:alert(1)" })
+      .success,
+    false,
+  );
+  assert.equal(
+    clientSchema.safeParse({ ...client, name: "  " }).success,
+    false,
+  );
+  const testimonial = {
+    title: "Amazing Designs and Quality Work!",
+    name: null,
+    role: "Director",
+    company: "Faremakers",
+    quote: "Great work.",
+    verifiedUrl: null,
+    clientId: null,
+    published: true,
+  };
+  assert.ok(testimonialSchema.safeParse(testimonial).success);
+  assert.equal(
+    testimonialSchema.safeParse({ ...testimonial, quote: "" }).success,
+    false,
+  );
+  assert.equal(
+    testimonialSchema.safeParse({
+      ...testimonial,
+      verifiedUrl: "javascript:alert(1)",
+    }).success,
+    false,
+  );
 });

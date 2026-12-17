@@ -14,6 +14,7 @@ import { CTABanner } from "@/components/cta-banner";
 import { ProjectCard } from "@/components/cards";
 import { PostCard } from "@/components/blog/post-card";
 import { ServiceShowcase } from "@/components/service-showcase";
+import { pageMetadata } from "@/lib/seo";
 export const dynamicParams = false;
 export function generateStaticParams() {
   return services.map(({ slug }) => ({ slug }));
@@ -30,11 +31,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const service = await getService(params);
-  return {
+  return pageMetadata({
     title: service.title,
     description: service.description,
-    alternates: { canonical: `/services/${service.slug}` },
-  };
+    path: `/services/${service.slug}`,
+  });
 }
 export default async function ServicePage({
   params,

@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { addressLine, site } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Contact us",
   description:
     "Contact AIM Digital by email, phone or WhatsApp, or request a quote. Free discovery for every new client.",
-  alternates: { canonical: "/contact" },
-};
+  path: "/contact",
+});
 
 const methods = [
   {
