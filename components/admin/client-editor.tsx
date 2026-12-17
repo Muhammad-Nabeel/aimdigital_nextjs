@@ -11,15 +11,13 @@ import type { Client } from "@/lib/clients";
 const control =
   "mt-2 w-full rounded-xl border border-border bg-background px-4 py-3";
 const label = "block text-sm font-medium";
-const hint = "mt-1 text-xs font-normal text-muted-foreground";
+const hint = "mt-1 block text-xs font-normal text-muted-foreground";
 
 export function ClientEditor({
   client,
-  library,
   usedBy = [],
 }: {
   client?: Client;
-  library: readonly string[];
   // Projects and case studies that show this client's logo, by name.
   usedBy?: string[];
 }) {
@@ -133,7 +131,6 @@ export function ClientEditor({
           <CoverPicker
             value={logo}
             onChange={setLogo}
-            library={library}
             variant="logo"
           />
         </fieldset>

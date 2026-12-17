@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { ClientEditor } from "@/components/admin/client-editor";
 import { projects } from "@/content/projects";
-import { clientLogoLibrary } from "@/lib/admin/covers";
 import { listCaseStudies } from "@/lib/case-studies";
 import { findClientById } from "@/lib/clients";
 
@@ -25,7 +24,6 @@ export default async function EditClientPage({
     <ClientEditor
       key={client.id}
       client={client}
-      library={clientLogoLibrary}
       usedBy={usedBy}
     />
   );

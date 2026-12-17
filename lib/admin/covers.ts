@@ -6,14 +6,3 @@ export const coverLibrary = [
   "/brand/aim-digital.webp",
 ];
 
-// Client logos that ship with the site in public/clients. New logos are uploaded instead.
-export const clientLogoLibrary = [
-  "/clients/easytrip.webp",
-  "/clients/infinitejourney.png",
-  "/clients/faremakers.png",
-  "/clients/fastsports.png",
-  "/clients/almarah.png",
-  "/clients/jansport.avif",
-  "/clients/busybees.png",
-  "/clients/samir-and-aly.png",
-];
