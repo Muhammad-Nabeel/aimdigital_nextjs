@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { trackEvent } from "@/lib/analytics";
 import {
   quoteBudgets,
   quoteEmail,
@@ -40,6 +41,13 @@ export function QuoteForm() {
         );
         return;
       }
+      // GA4's recommended event for a lead; mark it as a key event in GA to count it as a conversion.
+      trackEvent("generate_lead", {
+        form: "quote",
+        service: String(values.service ?? ""),
+        budget: String(values.budget ?? ""),
+        timeline: String(values.timeline ?? ""),
+      });
       setSuccess(true);
       form.reset();
       requestId.current = null;
@@ -58,7 +66,7 @@ export function QuoteForm() {
         {success && (
           <div className="rounded-xl bg-muted p-6">
             <h2 className="text-xl font-semibold">
-              Thank you — your quote request has been sent.
+              Thank you — your request has been sent.
             </h2>
             <p className="mt-3 text-muted-foreground">
               Our team will review your requirements and reply to the email
@@ -221,15 +229,15 @@ export function QuoteForm() {
             </p>
           )}
           <p className="mt-6 text-sm text-muted-foreground">
-            We’ll use these details to respond to your enquiry and prepare your
-            quote. See our{" "}
+            We’ll use these details to respond to your enquiry and arrange your
+            free discovery. See our{" "}
             <Link href="/privacy" className="text-primary underline">
               privacy policy
             </Link>
             .
           </p>
           <Button type="submit" disabled={pending} className="mt-5">
-            {pending ? "Sending your request…" : "Send quote request"}
+            {pending ? "Sending your request…" : "Send request"}
           </Button>
           <noscript>
             <p className="mt-4">

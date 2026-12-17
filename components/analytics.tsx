@@ -2,9 +2,10 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { trackEvent } from "@/lib/analytics";
 
 // UK rules (PECR) need consent before analytics cookies are set, so the Google
 // tag is not loaded at all until the visitor accepts. The choice stays in this browser.
@@ -24,9 +25,25 @@ function readChoice(): Choice | null {
   return stored === "granted" || stored === "denied" ? stored : null;
 }
 
-export function Analytics() {
+// shopUrl comes from the server layout, so config/site (and zod) stay out of the browser bundle.
+export function Analytics({ shopUrl }: { shopUrl: string }) {
   const path = usePathname();
   const choice = useSyncExternalStore(subscribe, readChoice, () => undefined);
+  // Every link to the shop, wherever it is on the page, sends a shop_click event.
+  useEffect(() => {
+    const shopHost = new URL(shopUrl).host;
+    function onClick(event: MouseEvent) {
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(link instanceof HTMLAnchorElement) || link.host !== shopHost) return;
+      trackEvent("shop_click", {
+        link_url: link.href,
+        link_text: link.textContent?.trim().slice(0, 100),
+        page_path: location.pathname,
+      });
+    }
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [shopUrl]);
   if (!gaId || path === "/admin" || path.startsWith("/admin/")) return null;
   const decide = (value: Choice) => {
     localStorage.setItem(storageKey, value);

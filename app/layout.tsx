@@ -47,7 +47,7 @@ export default function RootLayout({
           <SiteShell header={<Header />} footer={<Footer />}>
             {children}
           </SiteShell>
-          <Analytics />
+          <Analytics shopUrl={site.shopUrl} />
         </ThemeProvider>
       </body>
     </html>
