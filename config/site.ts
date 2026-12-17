@@ -24,7 +24,7 @@ const siteSchema = z.object({
   shopUrl: z.url(),
   // Internal path or an external booking tool URL.
   bookingUrl: z.union([z.url(), z.string().regex(/^\/[a-z0-9/-]*$/)]),
-  quoteUrl: z.string(),
+  contactUrl: z.literal("/contact"),
   locale: z.literal("en-GB"),
   responsePromise: z.string().nullable(),
   businessHours: z.string().nullable(),
@@ -80,7 +80,8 @@ export const site = siteSchema.parse({
   // Digital-products shop on Payhip (roadmap §14, S6). Supplied by the owner on 13 December 2026.
   shopUrl: "https://shop.aimdigitallimited.co.uk",
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "/contact",
-  quoteUrl: "/quote",
+  // The contact page holds the enquiry form; free discovery is booked there too.
+  contactUrl: "/contact",
   locale: "en-GB",
   responsePromise: null,
   businessHours: null,

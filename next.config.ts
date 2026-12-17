@@ -6,6 +6,10 @@ import { mediaBaseUrl, uploadFolder } from "./lib/media";
 const media = mediaBaseUrl();
 const config: NextConfig = {
   poweredByHeader: false,
+  // The enquiry form moved from /quote to /contact.
+  async redirects() {
+    return [{ source: "/quote", destination: "/contact", permanent: true }];
+  },
   images: {
     remotePatterns: media ? [new URL(`${media}/${uploadFolder}/**`)] : [],
   },

@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Privacy policy",
   description:
-    "How AIM Digital collects, uses and protects personal information, including quote requests and cookies.",
+    "How AIM Digital collects, uses and protects personal information, including enquiries and cookies.",
   path: "/privacy",
 });
 
@@ -33,9 +33,9 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li>
-          <strong>Quote requests:</strong> your name, email address, and
-          optionally your company and phone number, plus the service, budget,
-          timing and project details you enter.
+          <strong>Enquiries through our contact form:</strong> your name, email
+          address, and optionally your company and phone number, plus the
+          service, budget, timing and project details you enter.
         </li>
         <li>
           <strong>Direct contact:</strong> anything you send us by email, phone
@@ -87,13 +87,13 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Zoho Mail</strong>, which hosts our business email, including
-          the quote requests sent from this website. Zoho may process data in
-          the United States under safeguards approved for UK data transfers.
+          the enquiries sent from this website. Zoho may process data in the
+          United States under safeguards approved for UK data transfers.
         </li>
         <li>
-          <strong>Resend</strong>, which delivers the quote and demo requests
-          sent from this website to our inbox. Resend may process data in the
-          United States under safeguards approved for UK data transfers.
+          <strong>Resend</strong>, which delivers the enquiries and demo
+          requests sent from this website to our inbox. Resend may process data
+          in the United States under safeguards approved for UK data transfers.
         </li>
         <li>
           <strong>Our website hosting and database providers</strong>, which
