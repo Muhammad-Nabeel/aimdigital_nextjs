@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Hero } from "@/components/home/hero";
@@ -16,10 +15,13 @@ import { faqs } from "@/content/faqs";
 import { getPosts } from "@/lib/blog";
 import { PostCard } from "@/components/blog/post-card";
 import { Leadership } from "@/components/home/leadership";
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+import { pageMetadata } from "@/lib/seo";
+export const metadata = pageMetadata({
   title: "AIM Digital | Travel CRM & Websites for UK Travel Agencies",
-};
+  description:
+    "A custom travel CRM and booking websites for UK travel agencies, set up around how you work. Plus websites, software and online stores for any business.",
+  path: "/",
+});
 const process = [
   {
     title: "Discover",

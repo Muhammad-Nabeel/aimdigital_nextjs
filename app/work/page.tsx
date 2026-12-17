@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Section, SectionHeading } from "@/components/section";
@@ -9,13 +8,14 @@ import { ServiceShowcase } from "@/components/service-showcase";
 import { projects } from "@/content/projects";
 import { services } from "@/content/services";
 import { getCaseStudies } from "@/lib/case-studies";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Our work",
   description:
     "Explore client projects for Faremakers, FastSports, Samir & Aly and Almarah Foundation UK, plus our director's BusyBees Dubai experience.",
-  alternates: { canonical: "/work" },
-};
+  path: "/work",
+});
 
 export default async function WorkPage() {
   const caseStudies = await getCaseStudies();

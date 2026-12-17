@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -6,12 +5,13 @@ import { ServiceCard } from "@/components/cards";
 import { CTABanner } from "@/components/cta-banner";
 import { services } from "@/content/services";
 import { ServiceShowcase } from "@/components/service-showcase";
-export const metadata: Metadata = {
+import { pageMetadata } from "@/lib/seo";
+export const metadata = pageMetadata({
   title: "Software, e-commerce and digital marketing services",
   description:
     "Explore AIM Digital services across AI-powered development, SaaS, digital products, search, digital marketing, marketplaces, commerce, copywriting and support.",
-  alternates: { canonical: "/services" },
-};
+  path: "/services",
+});
 export default function ServicesPage() {
   return (
     <Section>

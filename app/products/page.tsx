@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { Section } from "@/components/section";
@@ -14,13 +13,14 @@ import { faqs } from "@/content/faqs";
 import { plans } from "@/content/pricing";
 import { problems } from "@/content/problems";
 import { products } from "@/content/products";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Travel agency software: CRM and booking websites",
   description:
     "Travel agency software that fits how you work: a travel CRM and booking websites, customised to your agency. WhatsApp and social chatbot in early access.",
-  alternates: { canonical: "/products" },
-};
+  path: "/products",
+});
 
 // How the products fit together (roadmap §15.5 item 4). Planned parts say so.
 const flow = [

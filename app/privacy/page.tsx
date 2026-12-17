@@ -1,20 +1,20 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 import { addressLine, site } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Privacy policy",
   description:
     "How AIM Digital collects, uses and protects personal information, including quote requests and cookies.",
-  alternates: { canonical: "/privacy" },
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
       href="/privacy"
-      updated="13 December 2026"
+      updated="17 December 2026"
     >
       <p>
         This policy explains how {site.name} (“AIM Digital”, “we”, “us”) uses
@@ -46,10 +46,15 @@ export default function PrivacyPage() {
           processes information such as your IP address and browser type to
           deliver and secure the website.
         </li>
+        <li>
+          <strong>Usage data, only if you accept analytics cookies:</strong> the
+          pages you visit, how you arrived, your approximate location, device
+          and browser, collected by Google Analytics.
+        </li>
       </ul>
       <p>
-        We do not use analytics or advertising tracking on this website, and we
-        do not sell personal information.
+        We do not use advertising tracking on this website, and we do not sell
+        personal information.
       </p>
 
       <h2>How and why we use it</h2>
@@ -66,6 +71,11 @@ export default function PrivacyPage() {
         <li>
           To keep the website secure and prevent misuse, in our legitimate
           interest in protecting our services.
+        </li>
+        <li>
+          To understand which pages are useful and improve the website, with
+          your consent through Google Analytics. You can withdraw consent at any
+          time.
         </li>
       </ul>
 
@@ -98,15 +108,24 @@ export default function PrivacyPage() {
           <strong>WhatsApp (Meta)</strong>, only if you choose to contact us
           that way.
         </li>
+        <li>
+          <strong>Google Analytics (Google)</strong>, only if you accept
+          analytics cookies. Google may process data in the United States under
+          safeguards approved for UK data transfers.
+        </li>
       </ul>
 
       <h2>Cookies and browser storage</h2>
       <p>
-        This website does not set analytics or advertising cookies. We store
-        your light or dark theme choice in your browser so the site remembers
-        it; this stays on your device. The Trustpilot widget may set its own
-        cookies when it loads. You can block or delete cookies in your browser
-        settings; the website will still work.
+        This website does not set advertising cookies. It sets Google Analytics
+        cookies (names starting with <code>_ga</code>) only if you click Accept
+        on the cookie banner; if you click Reject or ignore the banner, Google
+        Analytics is not loaded. To change your choice, use{" "}
+        <strong>Cookie settings</strong> at the bottom of any page. We store
+        your cookie choice and your light or dark theme choice in your browser
+        so the site remembers them; these stay on your device. The Trustpilot
+        widget may set its own cookies when it loads. You can block or delete
+        cookies in your browser settings; the website will still work.
       </p>
 
       <h2>How long we keep it</h2>

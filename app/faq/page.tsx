@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FAQSearch } from "@/components/faq-search";
 import { FAQSchema } from "@/components/faq-schema";
 import { CTABanner } from "@/components/cta-banner";
 import { faqs } from "@/content/faqs";
-export const metadata: Metadata = {
+import { pageMetadata } from "@/lib/seo";
+export const metadata = pageMetadata({
   title: "Frequently asked questions",
   description:
     "Answers about AIM Digital projects, pricing, AI development, SEO, eBay, Etsy, digital marketing and technical support.",
-  alternates: { canonical: "/faq" },
-};
+  path: "/faq",
+});
 export default function FAQPage() {
   return (
     <Section>

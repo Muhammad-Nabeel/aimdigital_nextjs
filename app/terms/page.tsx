@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { addressLine, site } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Terms of use",
-  description: "The terms that apply when you use the AIM Digital website.",
-  alternates: { canonical: "/terms" },
-};
+  description:
+    "The terms that apply when you use the AIM Digital website, covering use of our content, links to other sites, our liability and governing law.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

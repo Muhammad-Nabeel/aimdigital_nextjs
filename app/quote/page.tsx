@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { QuoteForm } from "@/components/quote-form";
 import { quoteEmail } from "@/lib/quote";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Request a quote",
   description:
     "Tell AIM Digital what you need. Send your project details to our team for a quote.",
-  alternates: { canonical: "/quote" },
-};
+  path: "/quote",
+});
 
 export default function QuotePage() {
   return (

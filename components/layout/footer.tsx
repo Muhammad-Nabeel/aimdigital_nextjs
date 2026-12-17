@@ -5,6 +5,7 @@ import { Container } from "@/components/section";
 import { getSiteSettings } from "@/lib/site-settings";
 import Link from "next/link";
 import { SiteLogo } from "./site-logo";
+import { CookieSettingsButton } from "@/components/analytics";
 export async function Footer() {
   const { logo, logoDark } = await getSiteSettings();
   return (
@@ -74,6 +75,7 @@ export async function Footer() {
                   {item.label}
                 </Link>
               ))}
+              <Link href="/case-studies">Case studies</Link>
               {/* rel omits noreferrer so the shop's analytics can see visits from this site. */}
               <a href={site.shopUrl} target="_blank" rel="noopener">
                 Templates shop ↗
@@ -115,6 +117,7 @@ export async function Footer() {
                   {item.label}
                 </Link>
               ))}
+              <CookieSettingsButton className="hover:text-primary" />
             </nav>
           </div>
         </Container>

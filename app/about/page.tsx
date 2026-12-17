@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Section, SectionHeading } from "@/components/section";
@@ -7,13 +6,14 @@ import { CTABanner } from "@/components/cta-banner";
 import { Leadership } from "@/components/home/leadership";
 import { LogoCloud } from "@/components/home/logo-cloud";
 import { site } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "About us",
   description:
     "AIM Digital is a UK company making a custom travel CRM and booking websites for travel agencies, plus websites, software and online stores for other businesses.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 const principles = [
   {

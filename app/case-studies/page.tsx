@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getCaseStudies } from "@/lib/case-studies";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CaseStudyCard } from "@/components/cards";
 import { CTABanner } from "@/components/cta-banner";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Case studies",
   description:
     "How AIM Digital has helped clients: the challenge, what we built and the results.",
-  alternates: { canonical: "/case-studies" },
-};
+  path: "/case-studies",
+});
 
 export default async function CaseStudiesPage() {
   const studies = await getCaseStudies();

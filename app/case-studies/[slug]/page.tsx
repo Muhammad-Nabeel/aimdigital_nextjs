@@ -11,6 +11,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ClientLogo } from "@/components/cards";
 import { CTABanner } from "@/components/cta-banner";
 import { buttonVariants } from "@/components/ui/button";
+import { openGraphDefaults, seoTitle } from "@/lib/seo";
 // Case studies are edited in /admin, so this route renders per request
 // (getCaseStudies() calls connection()); unknown slugs 404 in studyFrom.
 async function studyFrom(params: Promise<{ slug: string }>) {
@@ -25,11 +26,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const study = await studyFrom(params);
   return {
-    title: study.title,
+    title: seoTitle(study.title),
     description: study.summary,
     alternates: { canonical: `/case-studies/${study.slug}` },
     openGraph: {
+      ...openGraphDefaults,
       type: "article",
+      url: `/case-studies/${study.slug}`,
       title: study.title,
       description: study.summary,
       publishedTime: study.date,

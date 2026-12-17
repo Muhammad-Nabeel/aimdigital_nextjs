@@ -5,6 +5,9 @@ import { Footer } from "@/components/layout/footer";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { site } from "@/config/site";
 import { SiteShell } from "@/components/layout/site-shell";
+import { OrganizationSchema } from "@/components/organization-schema";
+import { Analytics } from "@/components/analytics";
+import { openGraphDefaults } from "@/lib/seo";
 import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
@@ -23,7 +26,12 @@ export const metadata: Metadata = {
     template: "%s | AIM Digital",
   },
   description:
-    "A custom travel CRM and agency booking websites for UK travel businesses, set up around your workflows by a UK team. Plus websites, software and online stores for any business.",
+    "A custom travel CRM and booking websites for UK travel agencies, set up around how you work. Plus websites, software and online stores for any business.",
+  openGraph: openGraphDefaults,
+  twitter: { card: "summary_large_image" },
+  ...(process.env.GOOGLE_SITE_VERIFICATION && {
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  }),
 };
 export default function RootLayout({
   children,
@@ -31,6 +39,7 @@ export default function RootLayout({
   return (
     <html lang="en-GB" suppressHydrationWarning>
       <body className={`${inter.variable} ${manrope.variable} antialiased`}>
+        <OrganizationSchema />
         <ThemeProvider>
           <a href="#main-content" className="skip-link">
             Skip to main content
@@ -38,6 +47,7 @@ export default function RootLayout({
           <SiteShell header={<Header />} footer={<Footer />}>
             {children}
           </SiteShell>
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>
