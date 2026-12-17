@@ -1,14 +1,14 @@
-import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Button } from "@/components/ui/button";
+import { QuoteForm } from "@/components/quote-form";
 import { addressLine, site } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Contact us",
   description:
-    "Contact AIM Digital by email, phone or WhatsApp, or request a quote. Free discovery for every new client.",
+    "Book a free discovery call or tell AIM Digital about your project using our form, or contact us by email, phone or WhatsApp.",
   path: "/contact",
 });
 
@@ -48,37 +48,37 @@ export default function ContactPage() {
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
         {site.pricing.discovery.message} {site.pricing.discovery.description}
       </p>
-      <div className="mt-12 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {methods.map(({ icon: Icon, label, value, href }) => (
-            <li key={label}>
-              <a
-                href={href}
-                className="flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/50"
-              >
-                <Icon className="size-6 text-primary" aria-hidden="true" />
-                <span className="text-sm text-muted-foreground">{label}</span>
-                <span className="font-medium break-words">{value}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <aside className="rounded-3xl bg-action p-8 text-white">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Ready to share the details?
+      <div className="mt-4 grid items-start gap-10 lg:grid-cols-[1.6fr_1fr]">
+        <div>
+          <QuoteForm />
+        </div>
+        <aside className="lg:mt-10">
+          <h2 className="text-xl font-semibold tracking-tight">
+            Prefer to talk directly?
           </h2>
-          <p className="mt-4 leading-relaxed text-white/90">
-            Tell us what you want to achieve, your timing and budget. We’ll come
-            back to you to arrange your free discovery conversation.
-          </p>
-          <Button
-            asChild
-            className="mt-6 bg-white text-blue-700 hover:bg-blue-50"
-          >
-            <a href={site.quoteUrl}>
-              Request a quote <ArrowUpRight className="size-4" />
-            </a>
-          </Button>
+          <ul className="mt-5 grid gap-4">
+            {methods.map(({ icon: Icon, label, value, href }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  className="flex items-start gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
+                >
+                  <Icon
+                    className="mt-0.5 size-5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-sm text-muted-foreground">
+                      {label}
+                    </span>
+                    <span className="block font-medium break-words">
+                      {value}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </aside>
       </div>
       <p className="mt-12 text-sm text-muted-foreground">

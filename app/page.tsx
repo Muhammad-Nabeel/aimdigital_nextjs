@@ -231,8 +231,8 @@ export default async function Home() {
                 asChild
                 className="bg-white text-blue-700 hover:bg-blue-50"
               >
-                <a href={site.quoteUrl}>
-                  Request a quote <ArrowUpRight className="size-4" />
+                <a href={site.contactUrl}>
+                  Contact us <ArrowUpRight className="size-4" />
                 </a>
               </Button>
               <a

@@ -1,11 +1,19 @@
 import { z } from "zod";
 import { site } from "@/config/site";
+import { products } from "@/content/products";
 import { services } from "@/content/services";
 
 export const quoteEmail = site.email;
+// Travel products first: they are what we lead with. The chatbot is not live yet.
 export const quoteServices = [
+  ...products.map((product) =>
+    product.status === "early-access"
+      ? `${product.name} (early access)`
+      : product.name,
+  ),
+  "Travel CRM + website (Agency Bundle)",
   ...services.map((service) => service.shortTitle),
-  "Something else / I need advice",
+  "Something else / I need a consultation",
 ];
 export const quoteBudgets = [
   "Under £500",

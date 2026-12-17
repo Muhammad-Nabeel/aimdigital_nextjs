@@ -77,7 +77,7 @@ export function BlogArchive({
             browse our FAQ
           </Link>{" "}
           or{" "}
-          <Link href="/quote" className="text-primary underline">
+          <Link href="/contact" className="text-primary underline">
             tell us about your project
           </Link>
           .

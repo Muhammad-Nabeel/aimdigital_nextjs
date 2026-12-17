@@ -43,7 +43,7 @@ export async function Header() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button asChild className="hidden sm:inline-flex">
-              <a href={site.quoteUrl}>
+              <a href={site.contactUrl}>
                 Let’s talk <ArrowUpRight className="size-4" />
               </a>
             </Button>
@@ -65,10 +65,10 @@ export async function Header() {
                   </Link>
                 ))}
                 <a
-                  href={site.quoteUrl}
+                  href={site.bookingUrl}
                   className="block px-4 py-3 font-semibold text-primary"
                 >
-                  Request a quote
+                  Book free discovery
                 </a>
               </nav>
             </details>

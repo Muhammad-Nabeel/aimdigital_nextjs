@@ -132,9 +132,9 @@ export async function Footer() {
       <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-border bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-sm font-semibold sm:hidden">
         <a
           className="rounded-full bg-action px-3 py-3 text-white"
-          href={site.quoteUrl}
+          href={site.contactUrl}
         >
-          Request a quote
+          Contact us
         </a>
         <a className="px-3 py-3" href={site.bookingUrl}>
           Free discovery ↗

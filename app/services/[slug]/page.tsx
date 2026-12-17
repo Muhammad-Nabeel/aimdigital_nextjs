@@ -165,7 +165,7 @@ export default async function ServicePage({
             ? `From £${service.pricing.fromGBP.toLocaleString("en-GB")}`
             : service.pricing.mode === "hourly"
               ? `Typically ${new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 2 }).format(service.pricing.hourlyRateGBP)}/hour`
-              : "Request a quote"}
+              : "Price on request"}
         </p>
         <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
           We discuss your requirements, estimated hours and project scope before

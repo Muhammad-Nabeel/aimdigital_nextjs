@@ -15,7 +15,7 @@ export function CTABanner({
       </p>
       <div className="flex flex-wrap items-center gap-5">
         <Button asChild className="bg-white text-blue-700 hover:bg-blue-50">
-          <a href={site.quoteUrl}>Request a quote ↗</a>
+          <a href={site.contactUrl}>Contact us ↗</a>
         </Button>
         <a
           href={site.bookingUrl}
